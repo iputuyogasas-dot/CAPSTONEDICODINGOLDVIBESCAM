@@ -1,0 +1,22 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+backend/uploads/*
+!backend/uploads/.gitkeep
+__pycache__/
+.venv/
+# Data mentah berisi data pribadi penyewa (nama, HP, Instagram) — JANGAN di-commit
+data-science/data/raw/
+ai-service/data/raw/*
+!ai-service/data/raw/.gitkeep
+.ipynb_checkpoints/
+.pytest_cache/

@@ -1,0 +1,38 @@
+# MySQL 8 lokal untuk pengembangan. Jalankan: docker compose up -d
+# (Alternatif tanpa Docker: Laragon/XAMPP MySQL 8, lalu buat database yang sama.)
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: oldvibescam-mysql
+    restart: unless-stopped
+    command:
+      - --default-time-zone=+07:00
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: oldvibescam_app
+      TZ: Asia/Jakarta
+    ports:
+      - '${DB_PORT:-3306}:3306'
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./backend/src/db/docker-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+  # Layanan AI tim AE (opsional): docker compose --profile ai up -d
+  # Lalu di backend/.env: AI_SERVICE_URL=http://127.0.0.1:8000 dan RECOMMENDER=ai
+  ai:
+    build: ./ai-service
+    container_name: oldvibescam-ai
+    profiles: [ai]
+    restart: unless-stopped
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ALLOWED_ORIGINS: ${AI_ALLOWED_ORIGINS:-http://localhost:5173}
+      SERVICE_API_KEY: ${AI_SERVICE_API_KEY:-}
+    ports:
+      - '${AI_PORT:-8000}:7860'
+
+volumes:
+  mysql-data:

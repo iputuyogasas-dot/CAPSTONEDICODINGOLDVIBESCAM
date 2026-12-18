@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-label="Nikon Coolpix S6400">
+  <rect width="600" height="450" fill="#f7f3ec"/>
+  <circle cx="300" cy="230" r="175" fill="#d9a441" opacity=".12"/>
+    <rect x="160" y="165" width="280" height="150" rx="18" fill="#5b6670" stroke="#1f1a17" stroke-width="4"/>
+    <rect x="370" y="150" width="45" height="18" rx="5" fill="#d9a441"/>
+    <circle cx="300" cy="240" r="52" fill="#1f1a17"/><circle cx="300" cy="240" r="34" fill="#3a332e"/>
+    <circle cx="300" cy="240" r="18" fill="#141110"/><circle cx="291" cy="231" r="6" fill="#fff" opacity=".35"/>
+    <rect x="190" y="185" width="40" height="16" rx="4" fill="#fff" opacity=".5"/>
+  <text x="300" y="405" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#1f1a17">Nikon Coolpix S6400</text>
+</svg>

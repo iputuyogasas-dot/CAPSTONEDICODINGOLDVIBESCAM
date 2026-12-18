@@ -1,0 +1,358 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens — DOCS/style.json (Oldvibescam UI Style v1.0, retro-editorial).
+ * Palet primitif (paper, cream, ink, forest, coral, mustard, blush, sky, lilac) + alias semantik
+ * lama (card, line, muted, accent, ok, warn, bad, info) supaya semua halaman ikut tema baru.
+ */
+@theme {
+  --font-sans: 'Barlow', 'Inter', system-ui, sans-serif;
+  --font-display: 'Anton', 'Bebas Neue', Impact, sans-serif;
+  --font-accent: 'Instrument Serif', 'Playfair Display', Georgia, serif;
+
+  /* ── Primitif ── */
+  --color-paper-50: #fbf8f1;
+  --color-paper-100: #f3eee3;
+  --color-paper-200: #e9e2d3;
+  --color-paper-300: #d9d1c0;
+  --color-cream: #f5efe0;
+  --color-cream-light: #fff8ee;
+  --color-ink-700: #2b2925;
+  --color-ink-500: #6b665c;
+  --color-ink-400: #8c867a;
+  --color-forest-900: #163a30;
+  --color-forest-800: #1f4a3d;
+  --color-forest-700: #2a5c4c;
+  --color-forest-100: #dce7df;
+  --color-coral-700: #a8361f;
+  --color-coral-600: #c23f25;
+  --color-coral-500: #e8573a;
+  --color-coral-100: #fbe1d9;
+  --color-mustard-500: #f2c744;
+  --color-mustard-300: #f7da7e;
+  --color-mustard-100: #fcf1cf;
+  --color-blush-400: #f3a9c6;
+  --color-blush-100: #fce6ef;
+  --color-sky-400: #a9d3e3;
+  --color-sky-100: #e3f1f6;
+  --color-lilac-400: #e5a1c8;
+  --color-on-dark-muted: #c9d3cb;
+  --color-blush-700: #7a2346;
+  /* Hitam tetap (tidak ikut tema): latar foto, backdrop modal, teks di atas warna terang */
+  --color-night: #141414;
+
+  /* ── Semantik (dipakai di seluruh halaman) ── */
+  --color-paper: #f3eee3; /* bg.page */
+  --color-card: #ffffff; /* bg.surface */
+  --color-ink: #141414; /* text.primary */
+  --color-ink-soft: #2b2925;
+  --color-muted: #6b665c; /* text.secondary, kontras 4.93 di paper */
+  --color-line: #d9d1c0; /* border.subtle */
+  --color-accent: #c23f25; /* action.primary.bg (coral.600) */
+  --color-accent-dark: #a8361f;
+  --color-accent-soft: #fbe1d9;
+  --color-ok: #163a30;
+  --color-ok-soft: #dce7df;
+  --color-warn: #6b4e00;
+  --color-warn-soft: #fcf1cf;
+  --color-bad: #a8361f;
+  --color-bad-soft: #fbe1d9;
+  --color-info: #1e4e63;
+  --color-info-soft: #e3f1f6;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+
+  --shadow-card: 0 1px 2px rgba(20, 20, 20, 0.06);
+  --shadow-photo: 0 12px 24px -8px rgba(20, 20, 20, 0.35);
+
+  --text-eyebrow: 0.6875rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.12em;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.2;
+  --text-label--letter-spacing: 0.08em;
+  --text-display-2xl: clamp(3.5rem, 9vw, 7.5rem);
+  --text-display-2xl--line-height: 0.9;
+  --text-display-xl: clamp(2.75rem, 6vw, 4.5rem);
+  --text-display-xl--line-height: 0.92;
+  --text-display-lg: clamp(2rem, 4vw, 3rem);
+  --text-display-lg--line-height: 0.95;
+  --text-display-md: 1.5rem;
+  --text-display-md--line-height: 1;
+  --text-display-sm: 1rem;
+  --text-display-sm--line-height: 1.1;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --animate-marquee: marquee 30s linear infinite;
+  @keyframes marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* Varian `dark:` mengikuti atribut data-theme di <html>, bukan media query */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Mode gelap: hanya variabel yang ditukar. Utility Tailwind v4 membaca var(--color-*), jadi semua
+ * halaman ikut berubah tanpa kelas dark: di tiap komponen. Warna "pop" (forest, coral, mustard,
+ * blush, sky, cream) sengaja TIDAK ditukar supaya identitas brand tetap sama di dua mode.
+ */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-paper-50: #1b1a17;
+    --color-paper-100: #151412;
+    --color-paper-200: #2a2824;
+    --color-paper-300: #3a3731;
+    --color-ink-700: #e4ddcf;
+    --color-ink-500: #a8a194;
+    --color-ink-400: #8a8477;
+    --color-forest-100: #1a3128;
+    --color-forest-900: #a9d8bf;
+    --color-coral-100: #3b1f17;
+    --color-mustard-100: #372d10;
+    --color-blush-100: #3a1c29;
+    --color-blush-700: #f3a9c6;
+    --color-sky-100: #16303a;
+
+    --color-paper: #151412;
+    --color-card: #1f1d1a;
+    --color-ink: #f1ebde;
+    --color-ink-soft: #ddd5c5;
+    --color-muted: #a8a194; /* kontras 7.1 di paper gelap */
+    --color-line: #36332d;
+    --color-accent: #ec6a4c;
+    --color-accent-dark: #f5a08a;
+    --color-accent-soft: #3b1f17;
+    --color-ok: #93d1b0;
+    --color-ok-soft: #1a3128;
+    --color-warn: #f0cf6e;
+    --color-warn-soft: #372d10;
+    --color-bad: #f2846b;
+    --color-bad-soft: #3b1f17;
+    --color-info: #8fc8de;
+    --color-info-soft: #16303a;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --shadow-photo: 0 12px 28px -8px rgba(0, 0, 0, 0.7);
+  }
+  /*
+   * Blok berwarna terang (panel sky, kartu mustard, marquee pink) tetap "terang" di mode gelap:
+   * variabel dikembalikan ke nilai light di dalam blok ini, jadi teks & kartu di dalamnya tetap kontras.
+   */
+  [data-theme='dark'] .theme-light {
+    color-scheme: light;
+    --color-paper-50: #fbf8f1;
+    --color-paper-100: #f3eee3;
+    --color-paper-200: #e9e2d3;
+    --color-paper-300: #d9d1c0;
+    --color-ink-700: #2b2925;
+    --color-ink-500: #6b665c;
+    --color-ink-400: #8c867a;
+    --color-forest-100: #dce7df;
+    --color-forest-900: #163a30;
+    --color-coral-100: #fbe1d9;
+    --color-mustard-100: #fcf1cf;
+    --color-blush-100: #fce6ef;
+    --color-blush-700: #7a2346;
+    --color-sky-100: #e3f1f6;
+    --color-paper: #f3eee3;
+    --color-card: #ffffff;
+    --color-ink: #141414;
+    --color-ink-soft: #2b2925;
+    --color-muted: #6b665c;
+    --color-line: #d9d1c0;
+    --color-accent: #c23f25;
+    --color-accent-dark: #a8361f;
+    --color-accent-soft: #fbe1d9;
+    --color-ok: #163a30;
+    --color-ok-soft: #dce7df;
+    --color-warn: #6b4e00;
+    --color-warn-soft: #fcf1cf;
+    --color-bad: #a8361f;
+    --color-bad-soft: #fbe1d9;
+    --color-info: #1e4e63;
+    --color-info-soft: #e3f1f6;
+    --shadow-card: 0 1px 2px rgba(20, 20, 20, 0.06);
+    --shadow-photo: 0 12px 24px -8px rgba(20, 20, 20, 0.35);
+  }
+  /* color diwariskan sebagai nilai jadi, jadi blok terang harus menyetel ulang warna teksnya */
+  .theme-light {
+    color: var(--color-ink);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-coral-500;
+  }
+  /* Judul display: condensed, kapital (style.json typography.styles.heading) */
+  .font-display {
+    text-transform: uppercase;
+    font-weight: 400;
+    letter-spacing: 0.005em;
+    line-height: 1;
+  }
+  /* Satu kata/frasa italic serif di akhir judul: <h1>OLD CAMS. NEW <em>vibes.</em></h1> */
+  .font-display em,
+  .heading-accent {
+    font-family: var(--font-accent);
+    font-style: italic;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+  }
+  /*
+   * Transisi tema. Utama: View Transitions API, tampilan baru dibuka sebagai lingkaran dari tombol
+   * toggle (animasinya dijalankan dari lib/theme.js). Animasi crossfade bawaan dimatikan.
+   */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  /* Fallback browser tanpa View Transitions: crossfade warna 450ms di semua elemen */
+  .theme-fade,
+  .theme-fade *,
+  .theme-fade *::before,
+  .theme-fade *::after {
+    transition:
+      background-color 450ms var(--ease-standard),
+      border-color 450ms var(--ease-standard),
+      color 450ms var(--ease-standard),
+      fill 450ms var(--ease-standard),
+      stroke 450ms var(--ease-standard),
+      box-shadow 450ms var(--ease-standard) !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-marquee {
+      animation: none;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ── Tombol: label kapital, radius 4px ── */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-sm px-5 py-3 text-label font-semibold uppercase transition
+    duration-200 ease-standard disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-coral-600 text-cream-light hover:bg-coral-700;
+}
+@utility btn-dark {
+  @apply btn bg-forest-800 text-cream hover:bg-forest-700;
+}
+@utility btn-outline {
+  @apply btn border-[1.5px] border-ink bg-transparent text-ink hover:bg-ink hover:text-paper;
+}
+@utility btn-ghost {
+  @apply btn text-ink-soft hover:bg-paper-200;
+}
+@utility btn-danger {
+  @apply btn bg-coral-700 text-cream-light hover:bg-coral-600;
+}
+@utility btn-sm {
+  @apply px-3.5 py-2 text-[0.6875rem];
+}
+/* Tautan teks dengan panah yang bergeser 3px saat hover */
+@utility link-arrow {
+  @apply inline-flex items-center gap-1.5 text-label font-semibold uppercase text-ink transition hover:text-coral-600;
+  &::after {
+    content: '→';
+    transition: transform 200ms var(--ease-standard);
+  }
+  &:hover::after {
+    transform: translateX(3px);
+  }
+}
+
+/* ── Permukaan ── */
+@utility card {
+  @apply rounded-lg border border-line bg-card shadow-card;
+}
+@utility panel {
+  @apply rounded-xl p-6 sm:p-12;
+}
+@utility input {
+  @apply min-h-11 w-full rounded-md border border-line bg-card px-3 py-2.5 text-sm text-ink placeholder:text-ink-400
+    focus:border-ink focus:outline-none focus:ring-[3px] focus:ring-coral-500/25 disabled:bg-paper-50;
+}
+
+/* ── Teks ── */
+@utility label {
+  @apply mb-1.5 block text-eyebrow font-semibold uppercase text-muted;
+}
+/* Eyebrow "KATALOG / 002" dengan titik coral 6px */
+@utility eyebrow {
+  @apply inline-flex items-center gap-2 text-eyebrow font-semibold uppercase text-muted;
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--color-coral-500);
+    flex: none;
+  }
+}
+@utility field-error {
+  @apply mt-1 text-xs text-bad;
+}
+/* Chip status: tinggi 24px, titik 6px di kiri (pakai span .dot di dalamnya) */
+@utility chip {
+  @apply inline-flex min-h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium;
+}
+@utility dot {
+  @apply inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-current;
+}
+
+/* ── Ikon toggle tema: matahari berubah jadi bulan sabit ── */
+@layer components {
+  .theme-icon .sun-core {
+    transform-origin: center;
+    transform-box: fill-box;
+    transition: transform 500ms var(--ease-standard);
+  }
+  .theme-icon .moon-cut {
+    transition: transform 500ms var(--ease-standard);
+  }
+  .theme-icon .sun-rays {
+    transform-origin: 12px 12px;
+    transition:
+      transform 500ms var(--ease-standard),
+      opacity 300ms var(--ease-standard);
+  }
+  [data-theme='dark'] .theme-icon .sun-core {
+    transform: scale(1.6);
+  }
+  [data-theme='dark'] .theme-icon .moon-cut {
+    transform: translate(-8px, 2px);
+  }
+  [data-theme='dark'] .theme-icon .sun-rays {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.5);
+  }
+}

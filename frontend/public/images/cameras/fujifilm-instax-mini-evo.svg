@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-label="Fujifilm Instax Mini Evo">
+  <rect width="600" height="450" fill="#f7f3ec"/>
+  <circle cx="300" cy="230" r="175" fill="#6aa6a0" opacity=".12"/>
+    <rect x="175" y="120" width="250" height="210" rx="26" fill="#e9e2d5" stroke="#1f1a17" stroke-width="4"/>
+    <circle cx="300" cy="215" r="58" fill="#1f1a17"/><circle cx="300" cy="215" r="38" fill="#3a332e"/>
+    <circle cx="300" cy="215" r="20" fill="#141110"/><circle cx="290" cy="205" r="7" fill="#fff" opacity=".35"/>
+    <rect x="205" y="290" width="190" height="12" rx="6" fill="#6aa6a0"/>
+    <rect x="370" y="140" width="34" height="26" rx="6" fill="#1f1a17"/>
+  <text x="300" y="405" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#1f1a17">Fujifilm Instax Mini Evo</text>
+</svg>

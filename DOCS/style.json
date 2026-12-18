@@ -1,0 +1,773 @@
+{
+    "meta": {
+        "name": "Oldvibescam UI Style",
+        "version": "1.0.0",
+        "description": "Design tokens & pola komponen bergaya retro-editorial (kamera digital lawas): kertas krem, hijau tua, coral, kuning mustard, pink & biru muda; judul condensed kapital besar dipadukan serif italic.",
+        "reference": "Referensi visual dari user (landing page arsip kamera digital). Gaya diadaptasi, bukan disalin; brand, teks, dan foto memakai milik Oldvibescam.",
+        "stack": "React + Tailwind CSS"
+    },
+    "color": {
+        "primitive": {
+            "paper": {
+                "50": "#FBF8F1",
+                "100": "#F3EEE3",
+                "200": "#E9E2D3",
+                "300": "#D9D1C0"
+            },
+            "cream": {
+                "DEFAULT": "#F5EFE0",
+                "light": "#FFF8EE"
+            },
+            "ink": {
+                "DEFAULT": "#141414",
+                "700": "#2B2925",
+                "500": "#6B665C",
+                "400": "#8C867A"
+            },
+            "green": {
+                "900": "#163A30",
+                "800": "#1F4A3D",
+                "700": "#2A5C4C",
+                "100": "#DCE7DF"
+            },
+            "coral": {
+                "700": "#A8361F",
+                "600": "#C23F25",
+                "500": "#E8573A",
+                "100": "#FBE1D9"
+            },
+            "mustard": {
+                "500": "#F2C744",
+                "300": "#F7DA7E",
+                "100": "#FCF1CF"
+            },
+            "pink": {
+                "400": "#F3A9C6",
+                "100": "#FCE6EF"
+            },
+            "sky": {
+                "400": "#A9D3E3",
+                "100": "#E3F1F6"
+            },
+            "lilac": {
+                "400": "#E5A1C8"
+            },
+            "white": "#FFFFFF"
+        },
+        "semantic": {
+            "bg.page": "paper.100",
+            "bg.surface": "white",
+            "bg.surfaceMuted": "paper.50",
+            "bg.hero": "green.800",
+            "bg.inverse": "green.800",
+            "bg.marquee": "pink.400",
+            "bg.accentYellow": "mustard.500",
+            "bg.accentBlue": "sky.400",
+            "text.primary": "ink.DEFAULT",
+            "text.secondary": "ink.500",
+            "text.onDark": "cream.DEFAULT",
+            "text.onDarkMuted": "#C9D3CB",
+            "text.link": "coral.600",
+            "text.eyebrowDot": "coral.500",
+            "border.subtle": "paper.300",
+            "border.strong": "ink.DEFAULT",
+            "action.primary.bg": "coral.600",
+            "action.primary.bgHover": "coral.700",
+            "action.primary.text": "cream.light",
+            "focus.ring": "coral.500",
+            "decor.sunburst": "mustard.500",
+            "decor.sparkle": [
+                "coral.500",
+                "lilac.400",
+                "mustard.500"
+            ]
+        },
+        "status": {
+            "_note": "Dipakai untuk chip ketersediaan kamera & status booking (PRD bagian 9).",
+            "tersedia": {
+                "bg": "green.100",
+                "text": "green.900",
+                "dot": "#2E8B57"
+            },
+            "terbatas": {
+                "bg": "mustard.100",
+                "text": "#6B4E00",
+                "dot": "mustard.500"
+            },
+            "tidakTersedia": {
+                "bg": "paper.200",
+                "text": "ink.500",
+                "dot": "ink.400"
+            },
+            "MENUNGGU_PEMBAYARAN": {
+                "bg": "mustard.100",
+                "text": "#6B4E00",
+                "dot": "mustard.500"
+            },
+            "DIKONFIRMASI": {
+                "bg": "sky.100",
+                "text": "#1E4E63",
+                "dot": "#3D8EB0"
+            },
+            "SEDANG_DISEWA": {
+                "bg": "green.100",
+                "text": "green.900",
+                "dot": "green.700"
+            },
+            "SELESAI": {
+                "bg": "paper.200",
+                "text": "ink.700",
+                "dot": "ink.500"
+            },
+            "DITOLAK": {
+                "bg": "coral.100",
+                "text": "coral.700",
+                "dot": "coral.600"
+            },
+            "DIBATALKAN": {
+                "bg": "coral.100",
+                "text": "coral.700",
+                "dot": "coral.600"
+            },
+            "KEDALUWARSA": {
+                "bg": "paper.200",
+                "text": "ink.500",
+                "dot": "ink.400"
+            },
+            "BLOKIR": {
+                "bg": "pink.100",
+                "text": "#7A2346",
+                "dot": "pink.400"
+            },
+            "TERLAMBAT": {
+                "bg": "coral.500",
+                "text": "ink.DEFAULT",
+                "dot": "ink.DEFAULT"
+            }
+        },
+        "accessibility": {
+            "_note": "Rasio kontras WCAG yang sudah dicek.",
+            "cream-on-green.800": 8.7,
+            "ink-on-mustard.500": 11.43,
+            "ink-on-pink.400": 9.91,
+            "ink-on-sky.400": 11.5,
+            "ink.500-on-paper.100": 4.93,
+            "coral.600-on-paper.100": 4.5,
+            "cream.light-on-coral.500": 3.4,
+            "rule": "coral.500 hanya untuk dekorasi, ikon, dan angka/teks besar. Teks kecil di atas coral pakai bg coral.600; link teks pakai coral.600."
+        }
+    },
+    "typography": {
+        "fontFamily": {
+            "display": [
+                "Anton",
+                "Bebas Neue",
+                "Impact",
+                "sans-serif"
+            ],
+            "accent": [
+                "Instrument Serif",
+                "Playfair Display",
+                "Georgia",
+                "serif"
+            ],
+            "body": [
+                "Barlow",
+                "Inter",
+                "system-ui",
+                "sans-serif"
+            ]
+        },
+        "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap",
+        "scale": {
+            "display-2xl": {
+                "size": "clamp(3.5rem, 9vw, 7.5rem)",
+                "lineHeight": 0.9,
+                "letterSpacing": "-0.01em"
+            },
+            "display-xl": {
+                "size": "clamp(2.75rem, 6vw, 4.5rem)",
+                "lineHeight": 0.92,
+                "letterSpacing": "-0.005em"
+            },
+            "display-lg": {
+                "size": "clamp(2rem, 4vw, 3rem)",
+                "lineHeight": 0.95,
+                "letterSpacing": "0"
+            },
+            "display-md": {
+                "size": "1.5rem",
+                "lineHeight": 1.0,
+                "letterSpacing": "0.005em"
+            },
+            "display-sm": {
+                "size": "1rem",
+                "lineHeight": 1.1,
+                "letterSpacing": "0.01em"
+            },
+            "body-lg": {
+                "size": "1.0625rem",
+                "lineHeight": 1.6
+            },
+            "body": {
+                "size": "0.9375rem",
+                "lineHeight": 1.6
+            },
+            "body-sm": {
+                "size": "0.8125rem",
+                "lineHeight": 1.5
+            },
+            "label": {
+                "size": "0.75rem",
+                "lineHeight": 1.2,
+                "letterSpacing": "0.08em"
+            },
+            "eyebrow": {
+                "size": "0.6875rem",
+                "lineHeight": 1.2,
+                "letterSpacing": "0.12em"
+            }
+        },
+        "styles": {
+            "heading": {
+                "fontFamily": "display",
+                "textTransform": "uppercase",
+                "fontWeight": 400
+            },
+            "headingAccent": {
+                "fontFamily": "accent",
+                "fontStyle": "italic",
+                "textTransform": "none",
+                "sizeRatio": 1.0,
+                "usage": "Satu kata/frasa di akhir judul, contoh: <h1>OLD CAMS. NEW <em>vibes.</em></h1>"
+            },
+            "eyebrow": {
+                "fontFamily": "body",
+                "fontWeight": 600,
+                "textTransform": "uppercase",
+                "color": "text.secondary",
+                "prefix": "titik 6px coral.500 + jarak 8px",
+                "pattern": "LABEL / 00N, contoh: KATALOG / 002"
+            },
+            "navLink": {
+                "fontFamily": "body",
+                "size": "body-sm",
+                "fontWeight": 500
+            },
+            "button": {
+                "fontFamily": "body",
+                "size": "label",
+                "fontWeight": 600,
+                "textTransform": "uppercase",
+                "letterSpacing": "0.08em"
+            },
+            "cardTitle": {
+                "fontFamily": "display",
+                "size": "display-sm",
+                "textTransform": "uppercase"
+            },
+            "numberIndex": {
+                "fontFamily": "body",
+                "size": "label",
+                "fontWeight": 600,
+                "color": "coral.600",
+                "format": "01, 02, 03"
+            }
+        }
+    },
+    "spacing": {
+        "unit": "4px",
+        "scale": {
+            "0": "0",
+            "1": "4px",
+            "2": "8px",
+            "3": "12px",
+            "4": "16px",
+            "5": "20px",
+            "6": "24px",
+            "8": "32px",
+            "10": "40px",
+            "12": "48px",
+            "16": "64px",
+            "20": "80px",
+            "24": "96px",
+            "32": "128px"
+        },
+        "section.paddingY": {
+            "mobile": "64px",
+            "desktop": "96px"
+        },
+        "card.padding": "20px",
+        "stack.headingToBody": "16px"
+    },
+    "layout": {
+        "container.maxWidth": "1200px",
+        "container.paddingX": {
+            "mobile": "20px",
+            "desktop": "40px"
+        },
+        "grid": {
+            "columns": 12,
+            "gutter": "24px"
+        },
+        "breakpoints": {
+            "sm": "640px",
+            "md": "768px",
+            "lg": "1024px",
+            "xl": "1280px"
+        },
+        "sectionIntro": "Judul kiri (6 kolom) + paragraf deskripsi kecil di kanan (4 kolom, rata atas/bawah)"
+    },
+    "radius": {
+        "none": "0",
+        "sm": "4px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "2xl": "24px",
+        "full": "9999px",
+        "usage": {
+            "button": "sm",
+            "input": "md",
+            "productCard": "md",
+            "collectionCard": "lg",
+            "sectionPanel": "xl",
+            "chip": "full",
+            "photoFrame": "lg"
+        }
+    },
+    "border": {
+        "width": {
+            "hairline": "1px",
+            "strong": "1.5px",
+            "frame": "6px"
+        },
+        "divider": "1px solid paper.300",
+        "outlineButton": "1.5px solid ink.DEFAULT",
+        "photoFrame": "6px solid white"
+    },
+    "shadow": {
+        "none": "none",
+        "card": "0 1px 2px rgba(20,20,20,0.06)",
+        "photo": "0 12px 24px -8px rgba(20,20,20,0.35)",
+        "_note": "Gaya flat: bayangan hanya untuk foto miring (tilted) di hero agar terasa 'ditempel'."
+    },
+    "motion": {
+        "duration": {
+            "fast": "120ms",
+            "base": "200ms",
+            "slow": "320ms"
+        },
+        "easing": {
+            "standard": "cubic-bezier(0.2, 0, 0, 1)"
+        },
+        "marquee": {
+            "duration": "30s",
+            "direction": "left",
+            "pauseOnHover": true
+        },
+        "hover.cardLift": "translateY(-2px)",
+        "hover.arrowNudge": "translateX(3px)",
+        "reducedMotion": "Matikan marquee & animasi lift bila prefers-reduced-motion: reduce"
+    },
+    "decorations": {
+        "sunburst": {
+            "description": "Bintang bergerigi kuning di belakang foto hero",
+            "shape": "polygon 24–28 titik (zigzag)",
+            "color": "mustard.500",
+            "size": "~120% dari kartu foto",
+            "implementation": "SVG polygon atau CSS clip-path"
+        },
+        "sparkle": {
+            "description": "Bintang 4 sudut kecil tersebar di hero",
+            "colors": [
+                "coral.500",
+                "lilac.400",
+                "mustard.500"
+            ],
+            "size": [
+                "16px",
+                "24px",
+                "32px"
+            ]
+        },
+        "tiltedPhoto": {
+            "frame": "photoFrame",
+            "radius": "lg",
+            "rotate": [
+                "6deg",
+                "-6deg"
+            ],
+            "shadow": "photo",
+            "stacking": "Foto kecil kedua (polaroid) menumpuk di pojok kiri bawah, rotasi berlawanan"
+        },
+        "circleBadge": {
+            "size": "88px",
+            "bg": "sky.400",
+            "text": "ink.DEFAULT",
+            "content": "label kecil + angka besar display, mis. 'KAMERA / 08 / UNIT'",
+            "position": "menumpuk di pojok kanan atas foto hero"
+        },
+        "photoTreatment": "Foto kamera close-up, warna hangat, bokeh; latar foto netral gelap atau warna solid palet"
+    },
+    "components": {
+        "navbar": {
+            "height": "72px",
+            "bg": "bg.page",
+            "layout": "logo kiri · menu tengah · ikon (cari, favorit, keranjang/booking) kanan",
+            "logo": {
+                "text": "OLDVIBES/CAM",
+                "style": "display, 20px, uppercase; bagian setelah '/' berwarna coral.600",
+                "tagline": "eyebrow kecil di bawah logo, mis. 'SEWA KAMERA'"
+            },
+            "links": [
+                "Katalog",
+                "Rekomendasi",
+                "Cara sewa",
+                "Cek pesanan"
+            ],
+            "iconSize": "20px",
+            "iconStyle": "outline, stroke 1.5"
+        },
+        "button": {
+            "primary": {
+                "bg": "action.primary.bg",
+                "text": "action.primary.text",
+                "hoverBg": "action.primary.bgHover",
+                "radius": "sm",
+                "padding": "12px 20px",
+                "typography": "button",
+                "trailingIcon": "→ (bergeser 3px saat hover)"
+            },
+            "textLink": {
+                "bg": "transparent",
+                "text": "text.primary (di hero: text.onDark)",
+                "typography": "button",
+                "trailingIcon": "→"
+            },
+            "outline": {
+                "bg": "transparent",
+                "border": "outlineButton",
+                "text": "text.primary",
+                "radius": "sm",
+                "padding": "8px 16px",
+                "typography": "button",
+                "hover": "bg ink, text cream"
+            }
+        },
+        "hero": {
+            "bg": "bg.hero",
+            "radius": "0 (full-bleed di dalam frame halaman)",
+            "paddingY": "96px",
+            "grid": "teks 7 kolom kiri, visual 5 kolom kanan (visual boleh menimpa judul)",
+            "eyebrow": "OLDVIBESCAM / 001 (warna cream, titik coral)",
+            "headline": {
+                "style": "display-2xl, cream",
+                "example": "OLD CAMS. / NEW *vibes.*",
+                "accent": "kata terakhir pakai headingAccent, ukuran sama"
+            },
+            "body": "body-lg, text.onDarkMuted, max 40ch",
+            "actions": [
+                "button.primary: 'LIHAT KATALOG'",
+                "button.textLink: 'CARI KAMERA YANG COCOK'"
+            ],
+            "visual": [
+                "decorations.sunburst",
+                "decorations.tiltedPhoto x2",
+                "decorations.circleBadge",
+                "decorations.sparkle x3"
+            ]
+        },
+        "marquee": {
+            "bg": "bg.marquee",
+            "height": "48px",
+            "border": "1px solid ink di atas & bawah (opsional)",
+            "text": "display-md, uppercase, ink",
+            "separator": "+",
+            "items": [
+                "DIGICAM",
+                "MIRRORLESS",
+                "INSTAX",
+                "SEWA 6 JAM",
+                "SEWA 24 JAM",
+                "SHOOT",
+                "REPEAT"
+            ],
+            "animation": "motion.marquee"
+        },
+        "featureRow": {
+            "columns": 3,
+            "divider": "garis vertikal & atas border.subtle",
+            "item": {
+                "index": "numberIndex",
+                "title": "display-sm uppercase",
+                "body": "body-sm text.secondary"
+            },
+            "exampleItems": [
+                {
+                    "title": "CEK JADWAL SENDIRI",
+                    "body": "Lihat ketersediaan per jam tanpa harus chat dulu."
+                },
+                {
+                    "title": "REKOMENDASI SESUAI KEBUTUHAN",
+                    "body": "Wisuda, konser, atau konten, pilih kamera sesuai budget."
+                },
+                {
+                    "title": "ANTI BENTROK",
+                    "body": "Satu unit, satu jadwal. Tidak ada booking dobel."
+                }
+            ]
+        },
+        "sectionHeader": {
+            "eyebrow": "eyebrow",
+            "title": "display-xl + headingAccent, contoh: 'TEMUKAN KAMERA *pilihanmu.*'",
+            "aside": "body-sm text.secondary di kolom kanan"
+        },
+        "collectionCard": {
+            "_usage": "Kategori katalog: Mirrorless, Digicam, Instan",
+            "radius": "lg",
+            "variants": {
+                "large": "foto di atas, panel bawah bg sky.400",
+                "split": "teks kiri + foto kanan; bg mustard.500 atau green.800"
+            },
+            "content": {
+                "eyebrow": "KOLEKSI 01",
+                "title": "display-md uppercase + kata kedua headingAccent, mis. 'MIRRORLESS *Picks*'",
+                "body": "body-sm, 1 baris",
+                "cta": "button.textLink 'LIHAT KAMERA →'"
+            },
+            "textOnGreen": "cream"
+        },
+        "sectionPanel": {
+            "_usage": "Membungkus section berwarna (mis. daftar kamera unggulan)",
+            "radius": "xl",
+            "bgOptions": [
+                "sky.400",
+                "paper.50",
+                "bg.page"
+            ],
+            "padding": "48px"
+        },
+        "productCard": {
+            "_usage": "Kartu kamera di katalog",
+            "bg": "bg.surface",
+            "radius": "md",
+            "border": "1px solid border.subtle",
+            "shadow": "card",
+            "image": {
+                "aspectRatio": "4/3",
+                "radius": "sm",
+                "inset": "8px"
+            },
+            "overlay": {
+                "topLeftTag": "chip kecil tipe kamera (MIRRORLESS / DIGICAM / INSTAN)",
+                "topRightIcon": "tombol favorit lingkaran putih 28px"
+            },
+            "title": "cardTitle, mis. 'CANON EOS M10'",
+            "meta": "statusChip ketersediaan + 'Bisa 6 jam' bila ada paket 6h",
+            "footer": {
+                "left": "harga: 'Rp50RB / 6 JAM' (label, ink)",
+                "right": "button.textLink 'DETAIL →'",
+                "divider": "border.subtle di atas footer"
+            },
+            "hover": "motion.hover.cardLift"
+        },
+        "statusChip": {
+            "radius": "full",
+            "height": "24px",
+            "padding": "0 10px",
+            "typography": "label (tanpa uppercase), 12px",
+            "dot": "6px lingkaran di kiri",
+            "variant": {
+                "filled": "bg + text dari color.status",
+                "outline": "border 1px border.subtle, bg transparan"
+            }
+        },
+        "input": {
+            "bg": "bg.surface",
+            "border": "1px solid border.subtle",
+            "focusBorder": "ink.DEFAULT",
+            "focusRing": "0 0 0 3px rgba(232,87,58,0.25)",
+            "radius": "md",
+            "height": "44px",
+            "label": "eyebrow di atas input"
+        },
+        "darkFeature": {
+            "_usage": "Section 'Made to shoot' → mis. 'CARA SEWA' / 'JAMINAN & ATURAN'",
+            "layout": "foto hitam-putih kiri (radius lg), teks kanan",
+            "title": "display-xl dua baris, baris kedua headingAccent",
+            "chips": "statusChip outline berisi aturan: 'Jeda 1 jam', 'Buka 06.00–24.00', 'Bawa KTP/kartu pelajar'",
+            "cta": "button.outline"
+        },
+        "dashboard": {
+            "_note": "Dashboard owner/karyawan memakai token yang sama tapi lebih tenang: tanpa sunburst/sparkle/marquee.",
+            "bg": "bg.page",
+            "sidebar": {
+                "bg": "green.800",
+                "text": "cream",
+                "activeItem": "bg green.700 + garis kiri coral.500 3px"
+            },
+            "statCard": {
+                "bg": "bg.surface",
+                "radius": "lg",
+                "number": "display-lg",
+                "label": "eyebrow"
+            },
+            "table": {
+                "headerText": "eyebrow",
+                "rowDivider": "border.subtle",
+                "rowHover": "paper.50"
+            },
+            "timeline": {
+                "bookingBlock": "warna dari color.status",
+                "bufferBlock": "pola garis diagonal paper.300 (jeda 1 jam)",
+                "nowLine": "coral.500 2px"
+            }
+        }
+    },
+    "tailwind": {
+        "_note": "Salin ke tailwind.config.js → theme.extend",
+        "theme.extend": {
+            "colors": {
+                "paper": {
+                    "50": "#FBF8F1",
+                    "100": "#F3EEE3",
+                    "200": "#E9E2D3",
+                    "300": "#D9D1C0"
+                },
+                "cream": {
+                    "DEFAULT": "#F5EFE0",
+                    "light": "#FFF8EE"
+                },
+                "ink": {
+                    "DEFAULT": "#141414",
+                    "700": "#2B2925",
+                    "500": "#6B665C",
+                    "400": "#8C867A"
+                },
+                "forest": {
+                    "900": "#163A30",
+                    "800": "#1F4A3D",
+                    "700": "#2A5C4C",
+                    "100": "#DCE7DF"
+                },
+                "coral": {
+                    "700": "#A8361F",
+                    "600": "#C23F25",
+                    "500": "#E8573A",
+                    "100": "#FBE1D9"
+                },
+                "mustard": {
+                    "500": "#F2C744",
+                    "300": "#F7DA7E",
+                    "100": "#FCF1CF"
+                },
+                "blush": {
+                    "400": "#F3A9C6",
+                    "100": "#FCE6EF"
+                },
+                "sky": {
+                    "400": "#A9D3E3",
+                    "100": "#E3F1F6"
+                },
+                "lilac": {
+                    "400": "#E5A1C8"
+                }
+            },
+            "fontFamily": {
+                "display": [
+                    "Anton",
+                    "Bebas Neue",
+                    "Impact",
+                    "sans-serif"
+                ],
+                "accent": [
+                    "Instrument Serif",
+                    "Playfair Display",
+                    "Georgia",
+                    "serif"
+                ],
+                "body": [
+                    "Barlow",
+                    "Inter",
+                    "system-ui",
+                    "sans-serif"
+                ]
+            },
+            "fontSize": {
+                "display-2xl": [
+                    "clamp(3.5rem, 9vw, 7.5rem)",
+                    {
+                        "lineHeight": "0.9",
+                        "letterSpacing": "-0.01em"
+                    }
+                ],
+                "display-xl": [
+                    "clamp(2.75rem, 6vw, 4.5rem)",
+                    {
+                        "lineHeight": "0.92"
+                    }
+                ],
+                "display-lg": [
+                    "clamp(2rem, 4vw, 3rem)",
+                    {
+                        "lineHeight": "0.95"
+                    }
+                ],
+                "display-md": [
+                    "1.5rem",
+                    {
+                        "lineHeight": "1"
+                    }
+                ],
+                "display-sm": [
+                    "1rem",
+                    {
+                        "lineHeight": "1.1"
+                    }
+                ],
+                "eyebrow": [
+                    "0.6875rem",
+                    {
+                        "lineHeight": "1.2",
+                        "letterSpacing": "0.12em"
+                    }
+                ],
+                "label": [
+                    "0.75rem",
+                    {
+                        "lineHeight": "1.2",
+                        "letterSpacing": "0.08em"
+                    }
+                ]
+            },
+            "borderRadius": {
+                "sm": "4px",
+                "md": "8px",
+                "lg": "12px",
+                "xl": "16px",
+                "2xl": "24px"
+            },
+            "boxShadow": {
+                "card": "0 1px 2px rgba(20,20,20,0.06)",
+                "photo": "0 12px 24px -8px rgba(20,20,20,0.35)"
+            },
+            "maxWidth": {
+                "container": "1200px"
+            },
+            "keyframes": {
+                "marquee": {
+                    "0%": {
+                        "transform": "translateX(0)"
+                    },
+                    "100%": {
+                        "transform": "translateX(-50%)"
+                    }
+                }
+            },
+            "animation": {
+                "marquee": "marquee 30s linear infinite"
+            }
+        }
+    }
+}

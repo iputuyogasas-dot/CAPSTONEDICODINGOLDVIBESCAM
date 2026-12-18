@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-label="Fujifilm X-A3">
+  <rect width="600" height="450" fill="#f7f3ec"/>
+  <circle cx="300" cy="230" r="175" fill="#c8552a" opacity=".12"/>
+    <rect x="150" y="150" width="300" height="170" rx="22" fill="#2a2420" stroke="#1f1a17" stroke-width="4"/>
+    <rect x="190" y="125" width="90" height="35" rx="8" fill="#2a2420" stroke="#1f1a17" stroke-width="4"/>
+    <circle cx="320" cy="240" r="72" fill="#1f1a17"/><circle cx="320" cy="240" r="52" fill="#3a332e"/>
+    <circle cx="320" cy="240" r="30" fill="#141110"/><circle cx="306" cy="226" r="9" fill="#ffffff" opacity=".35"/>
+    <circle cx="410" cy="140" r="12" fill="#c8552a"/>
+  <text x="300" y="405" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#1f1a17">Fujifilm X-A3</text>
+</svg>

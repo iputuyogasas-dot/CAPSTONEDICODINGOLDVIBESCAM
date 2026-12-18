@@ -1,0 +1,3589 @@
+{
+  "project": "Website Penyewaan Kamera Oldvibescam",
+  "team": "A26-CS224",
+  "sources": [
+    "DOCS/prd.md v1.2",
+    "DOCS/erd.md"
+  ],
+  "generated_at": "2026-12-05",
+  "conventions": {
+    "status": [
+      "todo",
+      "in_progress",
+      "review",
+      "done",
+      "blocked"
+    ],
+    "priority": {
+      "P0": "Wajib untuk alur utama (katalog, booking anti-bentrok, dashboard real-time)",
+      "P1": "Wajib untuk demo, boleh versi sederhana",
+      "P2": "Nilai tambah, dikerjakan jika waktu cukup"
+    },
+    "area": {
+      "BE": "Backend Node.js + Express",
+      "FE": "Frontend React + Vite + Tailwind",
+      "DS": "Data/ML (DS & AE)",
+      "DEVOPS": "Infrastruktur, hosting, deploy",
+      "QA": "Pengujian",
+      "DOC": "Dokumentasi & demo"
+    },
+    "estimate": {
+      "S": "<= 2 jam",
+      "M": "1/2 - 1 hari",
+      "L": "1 - 2 hari"
+    },
+    "refs": "F* = kebutuhan fungsional PRD, NF* = non-fungsional PRD, R* = aturan integritas ERD"
+  },
+  "analysis": {
+    "summary": "Inti produk adalah pencegahan double booking per unit fisik berbasis jam (start_at/end_at + jeda 1 jam), karena 6 dari 7 model hanya punya 1 unit. Jalur kritis: skema DB -> util waktu/paket -> cek bentrok + alokasi unit dalam transaksi -> POST /api/bookings -> dashboard + real-time. Rekomendasi (M4) dan cek status (M5) bergantung pada service ketersediaan yang sama.",
+    "critical_path": [
+      "T-006",
+      "T-016",
+      "T-033",
+      "T-034",
+      "T-037",
+      "T-038",
+      "T-045",
+      "T-066",
+      "T-069",
+      "T-097",
+      "T-098",
+      "T-099",
+      "T-118"
+    ],
+    "findings": [
+      {
+        "id": "A-01",
+        "topic": "Perbedaan PRD vs ERD: bookings.source",
+        "detail": "PRD bagian 10 hanya punya ENUM('web','manual'), ERD menambah 'block' untuk blokir unit. Ikuti ERD.",
+        "action": "Dipakai di T-016 dan T-072."
+      },
+      {
+        "id": "A-02",
+        "topic": "Jeda antara kedaluwarsa dan cron",
+        "detail": "Query bentrok R6 menghitung semua MENUNGGU_PEMBAYARAN tanpa melihat expires_at. Karena cron jalan tiap 5 menit, booking yang sudah lewat 23.59 masih bisa menahan slot sampai 5 menit.",
+        "action": "Tambahkan kondisi (status <> 'MENUNGGU_PEMBAYARAN' OR expires_at IS NULL OR expires_at > NOW()) di query bentrok (T-037). Cron tetap jalan untuk mengubah status (T-103)."
+      },
+      {
+        "id": "A-03",
+        "topic": "Batas jam 24.00",
+        "detail": "close_time = 24:00 berarti end_at tepat 00:00 hari berikutnya harus diterima, tapi start_at 00:00 tidak boleh. Perlu aturan eksplisit agar tidak salah di implementasi dayjs.",
+        "action": "Aturan: 06:00 <= jam start < 24:00; jam end berada di [06:00, 24:00] dengan 24:00 = 00:00 hari berikutnya. Diuji di T-122."
+      },
+      {
+        "id": "A-04",
+        "topic": "Zona waktu ORM",
+        "detail": "Prisma selalu menyimpan DateTime sebagai UTC, bertentangan dengan NF7 (DB pakai +07:00). Sequelize mendukung opsi timezone '+07:00'.",
+        "action": "Diputuskan di T-006. Rekomendasi: Sequelize dengan timezone '+07:00' dan dialectOptions dateStrings, atau Prisma + simpan UTC secara konsisten lalu update dokumen."
+      },
+      {
+        "id": "A-05",
+        "topic": "Unit telat dikembalikan",
+        "detail": "Status SEDANG_DISEWA disebut 'menahan unit sampai benar-benar dikembalikan', tetapi query bentrok hanya memakai end_at. Setelah end_at + jeda, sistem bisa menerima booking baru walau unit belum kembali.",
+        "action": "Sesuai PRD, ditangani lewat tanda TERLAMBAT + perpanjang (T-073) + pindah unit (T-074). Ringkasan dashboard menampilkan booking berikutnya yang terdampak (T-070)."
+      },
+      {
+        "id": "A-06",
+        "topic": "Transisi status belum lengkap",
+        "detail": "Diagram status tidak menjelaskan apakah MENUNGGU_PEMBAYARAN bisa DIBATALKAN dan bagaimana menghapus BLOKIR.",
+        "action": "Usulan tabel transisi di T-066: MENUNGGU_PEMBAYARAN -> DIKONFIRMASI | DITOLAK | DIBATALKAN | KEDALUWARSA(sistem); DIKONFIRMASI -> SEDANG_DISEWA | DIBATALKAN; SEDANG_DISEWA -> SELESAI; BLOKIR -> DIBATALKAN. Sisanya final."
+      },
+      {
+        "id": "A-07",
+        "topic": "Batas jumlah paket",
+        "detail": "PRD membolehkan 0-N paket 24 jam tetapi tidak menyebut batas atas.",
+        "action": "Usulan: maksimal total durasi 7 hari (168 jam), disimpan di settings 'max_duration_hours'. Perlu konfirmasi owner (T-035)."
+      },
+      {
+        "id": "A-08",
+        "topic": "Filter max_price di katalog",
+        "detail": "Tidak jelas max_price dibandingkan dengan harga paket yang mana.",
+        "action": "Jika qty_24h/qty_6h diisi -> bandingkan total harga durasi tersebut; jika tidak -> bandingkan harga paket termurah (T-048)."
+      },
+      {
+        "id": "A-09",
+        "topic": "Dua mekanisme servis unit",
+        "detail": "camera_units.status = 'maintenance' (unit tidak dipakai sama sekali) vs booking BLOKIR (rentang waktu tertentu).",
+        "action": "maintenance/inactive = unit dikeluarkan dari alokasi tanpa batas waktu; BLOKIR = rentang waktu. Keduanya dihormati di T-038."
+      },
+      {
+        "id": "A-10",
+        "topic": "Keamanan cek status",
+        "detail": "Kode booking berurutan (OVC-YYYYMMDD-NNNN) + 4 digit WA mudah ditebak secara brute force.",
+        "action": "Rate limit endpoint track (T-047, T-064) dan respons yang sama untuk kode tidak ada / nomor salah."
+      },
+      {
+        "id": "A-11",
+        "topic": "Booking manual & batas belum bayar",
+        "detail": "Tidak jelas apakah booking manual ikut dibatasi max_unpaid_per_phone dan apakah punya expires_at.",
+        "action": "Usulan: booking manual tidak dibatasi, boleh langsung DIKONFIRMASI; jika dibuat MENUNGGU_PEMBAYARAN maka expires_at tetap dihitung (T-071)."
+      },
+      {
+        "id": "A-12",
+        "topic": "Endpoint yang belum ada di PRD",
+        "detail": "Dibutuhkan GET /api/auth/me, GET /api/admin/bookings/:id (detail + log), GET /api/admin/users, dan endpoint skor tag kamera untuk F3.7.",
+        "action": "Ditambahkan sebagai T-030, T-068, T-082, T-080."
+      },
+      {
+        "id": "A-13",
+        "topic": "[Temuan implementasi] Deadlock pembuatan kode booking",
+        "detail": "Uji stres (T-124) menemukan ER_LOCK_DEADLOCK: kode OVC-YYYYMMDD-NNNN dibuat dengan MAX()+1 lalu INSERT ke kolom UNIQUE; beberapa transaksi di unit berbeda yang membuat kode yang sama bersamaan saling mengunci (2–5 dari 280 request jadi error 500).",
+        "action": "Tabel baru booking_code_counters (migrasi 009), dikunci FOR UPDATE setelah unit (urutan kunci selalu unit -> counter, bebas deadlock, nomor tanpa bolong) + withTransaction otomatis mengulang transaksi bila tetap terjadi deadlock. Diverifikasi: 0 deadlock baru di INNODB STATUS, uji stres 15×7 request lulus."
+      },
+      {
+        "id": "A-14",
+        "topic": "[Temuan implementasi] CHECK chk_min_package di ERD",
+        "detail": "CHECK ERD (status = BLOKIR OR qty >= 1) membuat blokir tidak bisa dihapus: BLOKIR -> DIBATALKAN melanggar CHECK karena qty blokir 0.",
+        "action": "CHECK diubah menjadi (status = BLOKIR OR source = block OR qty_24h + qty_6h >= 1) di migrasi 006."
+      },
+      {
+        "id": "A-15",
+        "topic": "[Temuan implementasi] Zona waktu pada raw query Sequelize",
+        "detail": "Sesi DB sudah +07:00, tetapi objek Date di replacements raw query di-escape sebagai UTC (08.00 WIB tersimpan 01.00).",
+        "action": "Aturan kode: waktu ke DB selalu lewat toDbDateTime() (string jam dinding WIB). Seluruh test berjalan dengan TZ=UTC untuk menjaga aturan ini."
+      },
+      {
+        "id": "A-16",
+        "topic": "[Temuan implementasi] Bug utcOffset ganda di dayjs",
+        "detail": "Memanggil utcOffset(420) dua kali pada objek dayjs yang sama menggeser jam 7 jam.",
+        "action": "toWib() selalu membangun ulang dari epoch (backend & frontend); ada unit test khusus."
+      },
+      {
+        "id": "A-17",
+        "topic": "[Keputusan] Timeline tanpa FullCalendar",
+        "detail": "Resource timeline FullCalendar adalah plugin premium berlisensi.",
+        "action": "Timeline dibuat sendiri (CSS grid): 8 baris unit, skala jam buka–tutup, harian & mingguan, blok jeda bergaris, garis waktu sekarang."
+      },
+      {
+        "id": "A-18",
+        "topic": "[Keputusan] Hosting",
+        "detail": "Render hanya menyediakan Postgres terkelola, sedangkan proyek memakai MySQL.",
+        "action": "Rekomendasi Railway: 1 service dari Dockerfile (backend juga menyajikan frontend) + plugin MySQL. Lihat DOCS/deploy.md."
+      },
+      {
+        "id": "A-19",
+        "topic": "[Temuan implementasi] PATCH sebagian mengosongkan kolom",
+        "detail": "Ditemukan saat uji fitur hasil foto: field opsional yang tidak dikirim berubah menjadi null dan menimpa data di database (unit, kamera, hasil foto). UI dashboard tidak terdampak karena selalu mengirim semua field, tetapi API salah.",
+        "action": "optionalString mempertahankan undefined (T-139) + test regresi."
+      }
+    ],
+    "open_questions_for_owner": [
+      "Batas maksimal total durasi sewa (usulan 7 hari).",
+      "Batas booking belum dibayar per nomor WA (usulan 3).",
+      "Pilihan jam ambil per 30 menit sudah sesuai?",
+      "Hak akses karyawan sesuai tabel PRD 5.1?"
+    ]
+  },
+  "milestones": [
+    {
+      "week": 1,
+      "goal": "Katalog dengan data asli bisa dilihat; DB, seed, auth dasar siap"
+    },
+    {
+      "week": 2,
+      "goal": "Customer bisa memesan; bentrok & pelanggaran jeda tertolak; rekomendasi v1; cek status"
+    },
+    {
+      "week": 3,
+      "goal": "Dashboard real-time, timeline, CRUD, auto-expire, deploy — alur utama end-to-end di URL publik"
+    },
+    {
+      "week": 4,
+      "goal": "Bug fixing, uji pengguna bersama UMKM, polish, dokumentasi & demo"
+    }
+  ],
+  "epics": [
+    {
+      "id": "E00",
+      "name": "Setup proyek & fondasi teknis",
+      "module": "-"
+    },
+    {
+      "id": "E01",
+      "name": "Database, migrasi & seed",
+      "module": "-"
+    },
+    {
+      "id": "E02",
+      "name": "Autentikasi & hak akses",
+      "module": "M3"
+    },
+    {
+      "id": "E03",
+      "name": "Logika ketersediaan & pemesanan (backend)",
+      "module": "M2"
+    },
+    {
+      "id": "E04",
+      "name": "Katalog & detail kamera",
+      "module": "M1"
+    },
+    {
+      "id": "E05",
+      "name": "Alur pemesanan customer (frontend)",
+      "module": "M2"
+    },
+    {
+      "id": "E06",
+      "name": "Cek status pesanan",
+      "module": "M5"
+    },
+    {
+      "id": "E07",
+      "name": "Dashboard admin — API",
+      "module": "M3"
+    },
+    {
+      "id": "E08",
+      "name": "Dashboard admin — UI",
+      "module": "M3"
+    },
+    {
+      "id": "E09",
+      "name": "Real-time (Socket.IO)",
+      "module": "M3"
+    },
+    {
+      "id": "E10",
+      "name": "Penjadwal (cron)",
+      "module": "M2/M3"
+    },
+    {
+      "id": "E11",
+      "name": "Sistem rekomendasi",
+      "module": "M4"
+    },
+    {
+      "id": "E12",
+      "name": "Hosting & deploy",
+      "module": "M6"
+    },
+    {
+      "id": "E13",
+      "name": "Pengujian",
+      "module": "-"
+    },
+    {
+      "id": "E14",
+      "name": "Dokumentasi & demo",
+      "module": "-"
+    },
+    {
+      "id": "E15",
+      "name": "Foto kamera & hasil foto customer",
+      "module": "M1/M3"
+    },
+    {
+      "id": "E16",
+      "name": "Integrasi data DS & layanan AI AE",
+      "module": "M3/M4"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T-001",
+      "epic": "E00",
+      "area": "DEVOPS",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Inisialisasi repository & struktur monorepo",
+      "description": "Buat repo git dengan folder /backend, /frontend, /recommender (opsional), /DOCS. Tambahkan .gitignore, .editorconfig, dan .env.example di tiap app.",
+      "depends_on": [],
+      "refs": [
+        "PRD 12"
+      ],
+      "acceptance_criteria": [
+        "Repo bisa di-clone dan struktur folder sesuai",
+        "Tidak ada file .env yang ter-commit"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-002",
+      "epic": "E00",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Setup backend Node.js + Express",
+      "description": "Init project, struktur folder (routes, controllers, services, repositories, middlewares, utils, jobs), dotenv, CORS, JSON body parser, endpoint GET /api/health.",
+      "depends_on": [
+        "T-001"
+      ],
+      "refs": [
+        "PRD 12"
+      ],
+      "acceptance_criteria": [
+        "npm run dev menjalankan server",
+        "GET /api/health mengembalikan 200 + waktu server WIB"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-003",
+      "epic": "E00",
+      "area": "FE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Setup frontend React + Vite + Tailwind + React Router",
+      "description": "Init Vite React, konfigurasi Tailwind, React Router dengan route publik (/, /kamera, /kamera/:id, /rekomendasi, /cek-status) dan route admin (/admin/*).",
+      "depends_on": [
+        "T-001"
+      ],
+      "refs": [
+        "PRD 12"
+      ],
+      "acceptance_criteria": [
+        "npm run dev menampilkan halaman kosong tiap route",
+        "Tailwind aktif"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-004",
+      "epic": "E00",
+      "area": "DEVOPS",
+      "priority": "P2",
+      "week": 1,
+      "estimate": "S",
+      "title": "Setup ESLint + Prettier di backend & frontend",
+      "description": "Konfigurasi lint & format yang sama untuk seluruh tim, script npm run lint.",
+      "depends_on": [
+        "T-002",
+        "T-003"
+      ],
+      "refs": [],
+      "acceptance_criteria": [
+        "npm run lint berjalan tanpa error di kedua app"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-005",
+      "epic": "E00",
+      "area": "DEVOPS",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "MySQL 8 lokal via docker-compose dengan time_zone +07:00",
+      "description": "docker-compose.yml untuk MySQL 8 (default-time-zone='+07:00', utf8mb4) agar semua anggota punya DB yang sama.",
+      "depends_on": [
+        "T-001"
+      ],
+      "refs": [
+        "NF7"
+      ],
+      "acceptance_criteria": [
+        "SELECT @@session.time_zone mengembalikan +07:00",
+        "Kredensial dibaca dari .env"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-006",
+      "epic": "E00",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "M",
+      "title": "Putuskan & setup ORM + koneksi DB (WIB)",
+      "description": "Pilih Sequelize atau Prisma (lihat analysis A-04: Prisma menyimpan DateTime sebagai UTC). Setup koneksi pool, timezone '+07:00', tool migrasi, dan helper transaksi yang mendukung SELECT ... FOR UPDATE.",
+      "depends_on": [
+        "T-002",
+        "T-005"
+      ],
+      "refs": [
+        "PRD 12",
+        "NF7",
+        "R6"
+      ],
+      "acceptance_criteria": [
+        "Keputusan ORM tercatat di README",
+        "Insert DATETIME 2026-12-20 08:00 WIB terbaca kembali tepat 08:00",
+        "Helper transaksi + row lock bisa dipakai service"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-007",
+      "epic": "E00",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Util waktu WIB (dayjs + utc + timezone) di backend & frontend",
+      "description": "Helper: now() WIB, parse input ISO dengan offset +07:00, format tampilan (dd MMM yyyy HH:mm), startOfDay/endOfDay WIB.",
+      "depends_on": [
+        "T-002",
+        "T-003"
+      ],
+      "refs": [
+        "NF7"
+      ],
+      "acceptance_criteria": [
+        "Semua helper bekerja benar walau OS server bukan WIB (uji dengan TZ=UTC)"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-008",
+      "epic": "E00",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Middleware error handler & format respons standar",
+      "description": "Format error: { error: { code, message, details } }. Kelas AppError (400, 401, 403, 404, 409, 422, 429). Handler 404 untuk route tidak dikenal.",
+      "depends_on": [
+        "T-002"
+      ],
+      "refs": [],
+      "acceptance_criteria": [
+        "Error tak terduga mengembalikan 500 tanpa membocorkan stack trace di production"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-009",
+      "epic": "E00",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Middleware validasi input dengan Zod",
+      "description": "Middleware validate({ body, query, params }) yang mengembalikan 422 dengan detail field.",
+      "depends_on": [
+        "T-002",
+        "T-008"
+      ],
+      "refs": [
+        "NF4"
+      ],
+      "acceptance_criteria": [
+        "Input tidak valid ditolak 422 dengan daftar field yang salah"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-010",
+      "epic": "E00",
+      "area": "FE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "API client frontend (axios) + interceptor",
+      "description": "Instance axios dengan base URL dari env, interceptor menambah header Authorization, dan auto-logout saat 401.",
+      "depends_on": [
+        "T-003"
+      ],
+      "refs": [],
+      "acceptance_criteria": [
+        "Request ke /api/health dari FE berhasil",
+        "Respons 401 mengarahkan ke halaman login admin"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-011",
+      "epic": "E01",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Migrasi tabel users",
+      "description": "Sesuai DDL ERD 6: email UNIQUE, role ENUM('owner','staff'), is_active, timestamps.",
+      "depends_on": [
+        "T-006"
+      ],
+      "refs": [
+        "ERD 3.1"
+      ],
+      "acceptance_criteria": [
+        "Migrasi up/down berjalan tanpa error"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-012",
+      "epic": "E01",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Migrasi tabel camera_models & camera_images",
+      "description": "camera_models (name UNIQUE, type ENUM, spesifikasi, is_active) dan camera_images (FK ON DELETE CASCADE, is_primary, sort_order).",
+      "depends_on": [
+        "T-006"
+      ],
+      "refs": [
+        "ERD 3.2",
+        "ERD 3.3"
+      ],
+      "acceptance_criteria": [
+        "Hapus model ikut menghapus gambarnya"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-013",
+      "epic": "E01",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Migrasi tabel camera_packages",
+      "description": "code ENUM('6h','24h'), duration_hours, price, is_active, UNIQUE (camera_model_id, code).",
+      "depends_on": [
+        "T-012"
+      ],
+      "refs": [
+        "ERD 3.4",
+        "R7"
+      ],
+      "acceptance_criteria": [
+        "Insert paket ganda untuk model+code yang sama ditolak DB"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-014",
+      "epic": "E01",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Migrasi tabel camera_units",
+      "description": "unit_code UNIQUE, color, condition_note, status ENUM('active','maintenance','inactive'), FK ke model ON DELETE RESTRICT.",
+      "depends_on": [
+        "T-012"
+      ],
+      "refs": [
+        "ERD 3.5"
+      ],
+      "acceptance_criteria": [
+        "Model yang masih punya unit tidak bisa dihapus"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-015",
+      "epic": "E01",
+      "area": "BE",
+      "priority": "P1",
+      "week": 1,
+      "estimate": "S",
+      "title": "Migrasi tabel purpose_tags & camera_purpose_scores",
+      "description": "purpose_tags (slug UNIQUE) dan camera_purpose_scores (PK komposit, CHECK score 1-5).",
+      "depends_on": [
+        "T-012"
+      ],
+      "refs": [
+        "ERD 3.6",
+        "R9"
+      ],
+      "acceptance_criteria": [
+        "Skor 0 atau 6 ditolak DB"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-016",
+      "epic": "E01",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "M",
+      "title": "Migrasi tabel bookings (constraint & index)",
+      "description": "Semua kolom ERD 3.7 termasuk source ENUM('web','manual','block'), CHECK end_at > start_at, CHECK min paket (kecuali BLOKIR), FK unit RESTRICT, FK user SET NULL, index idx_unit_schedule, idx_status_expires, idx_start, idx_phone.",
+      "depends_on": [
+        "T-011",
+        "T-014"
+      ],
+      "refs": [
+        "ERD 3.7",
+        "R1",
+        "R2",
+        "R8",
+        "A-01"
+      ],
+      "acceptance_criteria": [
+        "Insert end_at <= start_at ditolak",
+        "Insert qty 0+0 dengan status selain BLOKIR ditolak",
+        "Unit yang punya booking tidak bisa dihapus"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-017",
+      "epic": "E01",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Migrasi tabel booking_status_logs",
+      "description": "from_status NULL saat dibuat, to_status, note, changed_by NULL = sistem, index (booking_id, changed_at).",
+      "depends_on": [
+        "T-016"
+      ],
+      "refs": [
+        "ERD 3.8",
+        "F3.12"
+      ],
+      "acceptance_criteria": [
+        "Migrasi berjalan, FK cascade ke bookings"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-018",
+      "epic": "E01",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Migrasi tabel settings",
+      "description": "Tabel key-value (`key` PK, `value`, updated_at).",
+      "depends_on": [
+        "T-006"
+      ],
+      "refs": [
+        "ERD 3.9"
+      ],
+      "acceptance_criteria": [
+        "Migrasi berjalan"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-019",
+      "epic": "E01",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Seed 7 model, 9 paket, 8 unit",
+      "description": "Sesuai ERD 7 dan PRD 3.2. Seed idempoten (bisa dijalankan ulang).",
+      "depends_on": [
+        "T-013",
+        "T-014"
+      ],
+      "refs": [
+        "PRD 3.2",
+        "ERD 7"
+      ],
+      "acceptance_criteria": [
+        "7 camera_models, 9 camera_packages, 8 camera_units",
+        "Hanya M10 & X-A3 punya paket 6h"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-020",
+      "epic": "E01",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Seed purpose_tags & settings default",
+      "description": "8 purpose_tags dan settings: buffer_minutes=60, open_time=06:00, close_time=24:00, slot_interval_minutes=30, max_unpaid_per_phone=3, timezone=Asia/Jakarta, bank_info, max_duration_hours=168 (usulan A-07).",
+      "depends_on": [
+        "T-015",
+        "T-018"
+      ],
+      "refs": [
+        "ERD 3.9",
+        "ERD 7"
+      ],
+      "acceptance_criteria": [
+        "Semua key settings tersedia setelah seed"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-021",
+      "epic": "E01",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Seed akun owner & karyawan (bcrypt)",
+      "description": "Script seed membuat 1 owner + 1 staff; email & password awal dibaca dari env, di-hash bcrypt.",
+      "depends_on": [
+        "T-011"
+      ],
+      "refs": [
+        "F3.10",
+        "NF4"
+      ],
+      "acceptance_criteria": [
+        "Password tersimpan dalam bentuk hash",
+        "Tidak ada password plaintext di kode"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-022",
+      "epic": "E01",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Settings service dengan cache",
+      "description": "getSetting/getAllSettings dengan cache in-memory dan invalidasi saat settings diubah, parsing tipe (angka, jam).",
+      "depends_on": [
+        "T-018"
+      ],
+      "refs": [
+        "ERD 3.9"
+      ],
+      "acceptance_criteria": [
+        "Ubah buffer_minutes langsung berlaku tanpa restart"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-023",
+      "epic": "E01",
+      "area": "DS",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "M",
+      "title": "Lengkapi spesifikasi 7 model kamera",
+      "description": "Kumpulkan resolution_mp, sensor, video_capability, deskripsi singkat dari IG Oldvibescam & situs resmi produsen; masukkan ke seed.",
+      "depends_on": [],
+      "refs": [
+        "PRD 14 minggu 1",
+        "ERD 7"
+      ],
+      "acceptance_criteria": [
+        "Semua 7 model punya spesifikasi & deskripsi terisi",
+        "Sumber data dicatat"
+      ],
+      "status": "review",
+      "assignee": null,
+      "notes": "Spesifikasi diisi dari data produsen di backend/src/db/seed-data.js — tim DS perlu verifikasi ulang & catat sumber."
+    },
+    {
+      "id": "T-024",
+      "epic": "E01",
+      "area": "DS",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Kumpulkan foto kamera & seed camera_images",
+      "description": "Minimal 1 foto utama per model (izin dari owner), simpan di /public atau storage, seed URL + is_primary + sort_order.",
+      "depends_on": [
+        "T-012"
+      ],
+      "refs": [
+        "F1.1",
+        "F1.4"
+      ],
+      "acceptance_criteria": [
+        "Setiap model punya tepat 1 foto utama"
+      ],
+      "status": "review",
+      "assignee": null,
+      "notes": "Foto placeholder SVG di frontend/public/images/cameras/. Ganti dengan foto asli dari owner lewat Kelola Kamera."
+    },
+    {
+      "id": "T-025",
+      "epic": "E01",
+      "area": "DS",
+      "priority": "P1",
+      "week": 1,
+      "estimate": "M",
+      "title": "Tentukan skor kecocokan 7 model x 8 tag bersama owner",
+      "description": "Isi camera_purpose_scores (skala 1-5) bersama owner, buat seed-nya.",
+      "depends_on": [
+        "T-020"
+      ],
+      "refs": [
+        "PRD M4",
+        "ERD 7"
+      ],
+      "acceptance_criteria": [
+        "56 baris skor tersedia",
+        "Instax Mini Evo skor tertinggi untuk 'foto-instan'"
+      ],
+      "status": "review",
+      "assignee": null,
+      "notes": "Draf skor 7x8 usulan tim di seed-data.js (PURPOSE_SCORES). Wajib divalidasi bersama owner."
+    },
+    {
+      "id": "T-026",
+      "epic": "E01",
+      "area": "BE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "M",
+      "title": "Seed booking dummy untuk demo",
+      "description": "Booking dummy berbagai status (menunggu, dikonfirmasi, sedang disewa, terlambat, selesai, blokir) relatif terhadap tanggal hari ini, dibuat lewat service booking agar tidak bentrok. Semua data customer dummy.",
+      "depends_on": [
+        "T-038",
+        "T-071"
+      ],
+      "refs": [
+        "F6.2",
+        "NF5"
+      ],
+      "acceptance_criteria": [
+        "Seed tidak menghasilkan bentrok",
+        "Tidak ada data pribadi asli"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-027",
+      "epic": "E02",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Endpoint POST /api/auth/login",
+      "description": "Validasi email+password, bandingkan bcrypt, tolak akun is_active=false, terbitkan JWT berisi id & role (expiry mis. 12 jam).",
+      "depends_on": [
+        "T-009",
+        "T-021"
+      ],
+      "refs": [
+        "F3.1",
+        "NF4"
+      ],
+      "acceptance_criteria": [
+        "Kredensial salah -> 401 dengan pesan umum",
+        "Akun nonaktif tidak bisa login"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-028",
+      "epic": "E02",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Middleware requireAuth",
+      "description": "Verifikasi JWT, cek user masih aktif, isi req.user. Semua /api/admin/* memakai middleware ini.",
+      "depends_on": [
+        "T-027"
+      ],
+      "refs": [
+        "F3.1"
+      ],
+      "acceptance_criteria": [
+        "Endpoint dashboard tanpa token -> 401"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-029",
+      "epic": "E02",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Middleware requireRole('owner')",
+      "description": "Batasi endpoint 🔒 (kamera, unit, paket, settings, users) hanya untuk owner.",
+      "depends_on": [
+        "T-028"
+      ],
+      "refs": [
+        "PRD 5.1",
+        "F3.1"
+      ],
+      "acceptance_criteria": [
+        "Karyawan mengakses endpoint owner -> 403"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-030",
+      "epic": "E02",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Endpoint GET /api/auth/me",
+      "description": "Mengembalikan profil user login (id, name, email, role) untuk inisialisasi dashboard.",
+      "depends_on": [
+        "T-028"
+      ],
+      "refs": [
+        "A-12"
+      ],
+      "acceptance_criteria": [
+        "Token valid -> data user; tidak mengembalikan password_hash"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-031",
+      "epic": "E02",
+      "area": "FE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "M",
+      "title": "Halaman login admin & manajemen sesi",
+      "description": "Form login (mobile-friendly), simpan token, AuthContext berisi user & role, tombol logout.",
+      "depends_on": [
+        "T-010",
+        "T-027",
+        "T-030"
+      ],
+      "refs": [
+        "F3.1",
+        "NF2"
+      ],
+      "acceptance_criteria": [
+        "Login berhasil diarahkan ke /admin",
+        "Refresh halaman tetap login selama token valid"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-032",
+      "epic": "E02",
+      "area": "FE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Route guard dashboard + menu berdasarkan role + halaman 403",
+      "description": "Route /admin/* butuh login; route kelola kamera/unit/harga/pengaturan/akun hanya owner; staff melihat halaman 403 bila mengakses langsung.",
+      "depends_on": [
+        "T-031"
+      ],
+      "refs": [
+        "PRD 5.1"
+      ],
+      "acceptance_criteria": [
+        "Menu owner tidak tampil untuk karyawan",
+        "Akses URL owner oleh karyawan menampilkan 403"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-033",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Util hitung durasi & jam kembali",
+      "description": "computeDuration(qty_24h, qty_6h) dan computeEndAt(start_at, qty_24h, qty_6h) = start + (24*qty_24h + 6*qty_6h) jam.",
+      "depends_on": [
+        "T-007"
+      ],
+      "refs": [
+        "F2.2",
+        "F2.3",
+        "R3"
+      ],
+      "acceptance_criteria": [
+        "08:00 + (1x24 + 1x6) = 14:00 hari berikutnya",
+        "Unit test lulus"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-034",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Util validasi jam operasional (06.00-24.00 WIB)",
+      "description": "isWithinOperatingHours(start_at, end_at) memakai open_time/close_time dari settings. Aturan batas 24:00 sesuai analysis A-03. Juga validasi start_at kelipatan slot_interval_minutes dan tidak di masa lalu.",
+      "depends_on": [
+        "T-033",
+        "T-022"
+      ],
+      "refs": [
+        "F2.1",
+        "F2.4",
+        "R5",
+        "A-03"
+      ],
+      "acceptance_criteria": [
+        "6 jam mulai 19:00 (kembali 01:00) ditolak",
+        "24 jam mulai 05:00 ditolak",
+        "6 jam mulai 18:00 (kembali 24:00) diterima",
+        "Mulai 08:15 ditolak (bukan kelipatan 30 menit)"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-035",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Validasi kombinasi paket",
+      "description": "Minimal 1 paket; qty_6h > 0 hanya jika model punya paket 6h aktif; paket 24h harus aktif jika qty_24h > 0; total durasi <= max_duration_hours (A-07).",
+      "depends_on": [
+        "T-019",
+        "T-022"
+      ],
+      "refs": [
+        "F2.2",
+        "R2",
+        "R4",
+        "A-07"
+      ],
+      "acceptance_criteria": [
+        "Paket 6 jam untuk IXUS 125 HS ditolak API",
+        "qty 0+0 ditolak"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-036",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Util hitung total harga + snapshot + saran hemat",
+      "description": "total = qty_24h x price_24h + qty_6h x price_6h, kembalikan juga snapshot harga. Flag 'cheaper_alternative' bila qty_6h x price_6h >= price_24h (mis. 2x6 jam Rp100rb > 24 jam Rp90rb).",
+      "depends_on": [
+        "T-035"
+      ],
+      "refs": [
+        "F2.5",
+        "PRD catatan harga"
+      ],
+      "acceptance_criteria": [
+        "Canon M10 24+6 jam = Rp140.000",
+        "IXUS 125 HS 2x24 jam = Rp90.000",
+        "M10 2x6 jam memunculkan saran paket 24 jam"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-037",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Repository cek bentrok per unit (R6)",
+      "description": "findConflict(unit_id, start_new, end_new, exclude_id) dengan buffer dari settings dan status penahan (MENUNGGU_PEMBAYARAN, DIKONFIRMASI, SEDANG_DISEWA, BLOKIR). Tambahkan pengecualian MENUNGGU_PEMBAYARAN yang sudah lewat expires_at (A-02). Juga findConflictsInRange untuk keperluan slot.",
+      "depends_on": [
+        "T-016",
+        "T-022"
+      ],
+      "refs": [
+        "R6",
+        "PRD aturan anti double booking",
+        "A-02"
+      ],
+      "acceptance_criteria": [
+        "Kelima contoh tabel X-A3 di PRD memberi hasil yang sama",
+        "Booking berstatus SELESAI/DITOLAK/DIBATALKAN/KEDALUWARSA tidak dianggap bentrok"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-038",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "L",
+      "title": "Service alokasi unit dalam transaksi (SELECT ... FOR UPDATE)",
+      "description": "allocateAndCreate(model_id, start, end, payload): dalam 1 transaksi, iterasi unit aktif model (urutan tetap), kunci baris unit FOR UPDATE, cek bentrok, insert booking + status log ke unit pertama yang lolos; rollback bila tidak ada. Unit maintenance/inactive dilewati (A-09). Dipakai booking web, manual, dan pindah unit.",
+      "depends_on": [
+        "T-037",
+        "T-006",
+        "T-017"
+      ],
+      "refs": [
+        "F2.7",
+        "R6",
+        "NF1",
+        "ERD 5"
+      ],
+      "acceptance_criteria": [
+        "2 customer M10 di jam sama -> dapat unit putih & hitam",
+        "Customer ke-3 ditolak",
+        "Tidak ada deadlock pada uji konkurensi"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-039",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Generator kode booking OVC-YYYYMMDD-NNNN",
+      "description": "Nomor urut harian berdasarkan tanggal pembuatan (WIB), aman terhadap request bersamaan (UNIQUE + retry, atau counter di dalam transaksi).",
+      "depends_on": [
+        "T-016"
+      ],
+      "refs": [
+        "F2.9",
+        "ERD 3.7"
+      ],
+      "acceptance_criteria": [
+        "Format sesuai contoh OVC-20261205-0012",
+        "Tidak ada kode ganda pada uji paralel"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-040",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Hitung expires_at (23:59:59 WIB hari H pengambilan)",
+      "description": "expires_at = akhir hari tanggal start_at (WIB), hanya untuk booking berstatus MENUNGGU_PEMBAYARAN.",
+      "depends_on": [
+        "T-007"
+      ],
+      "refs": [
+        "F2.10",
+        "ERD 3.7"
+      ],
+      "acceptance_criteria": [
+        "start 2026-12-20 20:00 -> expires 2026-12-20 23:59:59"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-041",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Normalisasi & validasi nomor WhatsApp",
+      "description": "Normalisasi 08xx / 628xx / +628xx ke satu format (mis. 628xx), validasi panjang, helper last4.",
+      "depends_on": [
+        "T-002"
+      ],
+      "refs": [
+        "F2.6",
+        "F5.1"
+      ],
+      "acceptance_criteria": [
+        "0812-3456-7890 dan +6281234567890 tersimpan sama"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-042",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P1",
+      "week": 2,
+      "estimate": "S",
+      "title": "Batas booking belum dibayar per nomor WA",
+      "description": "Tolak (429/422) booking web baru jika nomor sudah punya >= max_unpaid_per_phone booking MENUNGGU_PEMBAYARAN yang masih aktif.",
+      "depends_on": [
+        "T-041",
+        "T-022"
+      ],
+      "refs": [
+        "NF4",
+        "PRD 16",
+        "A-11"
+      ],
+      "acceptance_criteria": [
+        "Booking ke-4 belum dibayar dari nomor sama ditolak dengan pesan jelas"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-043",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Service ketersediaan model",
+      "description": "getModelAvailability(model_id, start, end) -> { available, free_unit_count }. Dipakai katalog, slot, rekomendasi.",
+      "depends_on": [
+        "T-037"
+      ],
+      "refs": [
+        "F1.2",
+        "F4.2"
+      ],
+      "acceptance_criteria": [
+        "M10 dengan 1 unit terpakai tetap 'tersedia' (1 unit kosong)"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-044",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Service saran jam terdekat & kamera alternatif",
+      "description": "Saat ditolak, cari slot valid terdekat (maju/mundur per slot_interval, dalam jam operasional, maks N hari) untuk model yang sama, plus daftar model lain yang tersedia di jam diminta.",
+      "depends_on": [
+        "T-043",
+        "T-034"
+      ],
+      "refs": [
+        "F2.8"
+      ],
+      "acceptance_criteria": [
+        "X-A3 terisi 08:00-14:00, request 14:30 -> saran 15:00"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-045",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Endpoint POST /api/bookings",
+      "description": "Body: camera_model_id, qty_24h, qty_6h, start_at, customer_name, customer_phone, notes. Alur: validasi Zod -> paket -> jam operasional -> batas belum bayar -> alokasi unit (transaksi) -> kode + expires_at + log. Respons 201 berisi kode booking, jam ambil/kembali, total, bank_info, batas bayar, pengingat jaminan. Bentrok -> 409 dengan saran (T-044).",
+      "depends_on": [
+        "T-034",
+        "T-035",
+        "T-036",
+        "T-038",
+        "T-039",
+        "T-040",
+        "T-042",
+        "T-044"
+      ],
+      "refs": [
+        "F2.1-F2.9",
+        "R3-R6",
+        "NF1"
+      ],
+      "acceptance_criteria": [
+        "X-A3 6 jam 08:00 di hari kosong -> 201, kembali 14:00, MENUNGGU_PEMBAYARAN",
+        "Validasi hanya di backend tetap menolak request manipulasi langsung ke API"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-046",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Endpoint GET /api/cameras/:id/slots",
+      "description": "Query: date, qty_24h, qty_6h. Kembalikan semua jam ambil per 30 menit pada tanggal itu dengan status available / alasan tidak tersedia (di luar jam operasional, bentrok, lewat waktu), plus end_at tiap slot. Ambil booking satu kali per rentang lalu hitung di memori.",
+      "depends_on": [
+        "T-043",
+        "T-034",
+        "T-035"
+      ],
+      "refs": [
+        "F2.1",
+        "F2.4",
+        "F1.4"
+      ],
+      "acceptance_criteria": [
+        "Paket 6 jam: slot setelah 18:00 tidak tersedia",
+        "Slot dalam jeda 1 jam setelah booking lain tidak tersedia"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-047",
+      "epic": "E03",
+      "area": "BE",
+      "priority": "P1",
+      "week": 2,
+      "estimate": "S",
+      "title": "Rate limiter endpoint publik",
+      "description": "express-rate-limit untuk POST /api/bookings, GET /api/bookings/track, dan POST /api/auth/login (per IP).",
+      "depends_on": [
+        "T-002"
+      ],
+      "refs": [
+        "NF4",
+        "A-10"
+      ],
+      "acceptance_criteria": [
+        "Melebihi batas -> 429"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-048",
+      "epic": "E04",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "M",
+      "title": "Endpoint GET /api/cameras (katalog + filter dasar)",
+      "description": "Daftar model aktif dengan foto utama, tipe, resolusi, daftar paket & harga. Filter type, max_price (aturan A-08), q (nama/merek).",
+      "depends_on": [
+        "T-019",
+        "T-009"
+      ],
+      "refs": [
+        "F1.1",
+        "F1.2",
+        "F1.3",
+        "A-08"
+      ],
+      "acceptance_criteria": [
+        "Data berasal dari DB, bukan hardcode",
+        "Model nonaktif tidak tampil"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-049",
+      "epic": "E04",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Filter ketersediaan di GET /api/cameras",
+      "description": "Jika start_at + qty_24h/qty_6h diisi, hanya tampilkan model yang punya paket tersebut dan unit kosong; sertakan label ketersediaan & total harga.",
+      "depends_on": [
+        "T-048",
+        "T-043",
+        "T-035"
+      ],
+      "refs": [
+        "F1.1",
+        "F1.2"
+      ],
+      "acceptance_criteria": [
+        "Filter paket 6 jam hanya mengembalikan M10 & X-A3"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-050",
+      "epic": "E04",
+      "area": "BE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Endpoint GET /api/cameras/:id",
+      "description": "Detail model: galeri (urut sort_order), spesifikasi, paket aktif & harga, jumlah unit aktif (tanpa membuka warna/unit ke customer).",
+      "depends_on": [
+        "T-019",
+        "T-024"
+      ],
+      "refs": [
+        "F1.4",
+        "F1.5"
+      ],
+      "acceptance_criteria": [
+        "Canon M10 tampil sebagai satu model",
+        "Model tidak ada/nonaktif -> 404"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-051",
+      "epic": "E04",
+      "area": "FE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "M",
+      "title": "Layout publik & halaman beranda",
+      "description": "Header (logo, Katalog, Rekomendasi, Cek Status), footer (kontak WA/IG), beranda singkat dengan CTA ke katalog & rekomendasi. Mobile-first.",
+      "depends_on": [
+        "T-003"
+      ],
+      "refs": [
+        "NF2"
+      ],
+      "acceptance_criteria": [
+        "Tampilan baik pada lebar 360px"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-052",
+      "epic": "E04",
+      "area": "FE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "M",
+      "title": "Halaman katalog: grid kartu kamera",
+      "description": "Kartu: foto, nama, tipe, resolusi, harga per paket ('6 jam Rp50rb · 24 jam Rp90rb'), label ketersediaan. State loading, kosong, error.",
+      "depends_on": [
+        "T-048",
+        "T-051"
+      ],
+      "refs": [
+        "F1.1"
+      ],
+      "acceptance_criteria": [
+        "Paket 6 jam hanya tampil untuk model yang memilikinya"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-053",
+      "epic": "E04",
+      "area": "FE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "S",
+      "title": "Filter tipe, rentang harga & pencarian di katalog",
+      "description": "Kontrol filter tersinkron dengan query string URL.",
+      "depends_on": [
+        "T-052"
+      ],
+      "refs": [
+        "F1.2",
+        "F1.3"
+      ],
+      "acceptance_criteria": [
+        "Cari 'canon' menampilkan 3 model Canon"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-054",
+      "epic": "E04",
+      "area": "FE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Filter ketersediaan (tanggal + jam + paket) di katalog",
+      "description": "Input tanggal, jam ambil (per 30 menit, 06:00-23:30), jumlah paket; tampilkan hanya kamera tersedia beserta total harga.",
+      "depends_on": [
+        "T-049",
+        "T-053"
+      ],
+      "refs": [
+        "F1.2"
+      ],
+      "acceptance_criteria": [
+        "Kamera yang terpakai di jam itu hilang dari hasil"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-055",
+      "epic": "E04",
+      "area": "FE",
+      "priority": "P0",
+      "week": 1,
+      "estimate": "M",
+      "title": "Halaman detail kamera",
+      "description": "Galeri foto, spesifikasi, daftar paket & harga, tombol 'Sewa' yang membuka alur pemesanan.",
+      "depends_on": [
+        "T-050",
+        "T-051"
+      ],
+      "refs": [
+        "F1.4"
+      ],
+      "acceptance_criteria": [
+        "Galeri bisa digeser di HP"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-056",
+      "epic": "E04",
+      "area": "FE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Jadwal ketersediaan di halaman detail",
+      "description": "Pilih tanggal -> tampilkan grid slot jam (tersedia / tidak) dari endpoint slots untuk paket terpilih.",
+      "depends_on": [
+        "T-046",
+        "T-055"
+      ],
+      "refs": [
+        "F1.4",
+        "G2"
+      ],
+      "acceptance_criteria": [
+        "Customer bisa tahu ketersediaan 1 kamera < 1 menit tanpa chat owner"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-057",
+      "epic": "E04",
+      "area": "FE",
+      "priority": "P2",
+      "week": 4,
+      "estimate": "M",
+      "title": "Perbandingan 2-3 kamera berdampingan",
+      "description": "Pilih kamera dari katalog untuk dibandingkan (spesifikasi, harga paket).",
+      "depends_on": [
+        "T-052",
+        "T-050"
+      ],
+      "refs": [
+        "F1.6"
+      ],
+      "acceptance_criteria": [
+        "Maksimal 3 kamera, tampil rapi di HP (scroll horizontal)"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-058",
+      "epic": "E05",
+      "area": "FE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Komponen pemilih durasi (kombinasi paket)",
+      "description": "Stepper jumlah paket 24 jam dan 6 jam (6 jam hanya untuk model yang punya). Tampilkan total durasi, total harga, dan saran 'Paket 24 jam lebih hemat' bila relevan.",
+      "depends_on": [
+        "T-055"
+      ],
+      "refs": [
+        "F2.2",
+        "F2.5",
+        "PRD catatan harga"
+      ],
+      "acceptance_criteria": [
+        "Tidak bisa memilih 0 paket",
+        "M10 2x6 jam menampilkan saran hemat"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-059",
+      "epic": "E05",
+      "area": "FE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Pemilih tanggal & jam ambil + tampilan jam kembali",
+      "description": "Date picker + daftar slot dari endpoint slots; slot tidak valid dinonaktifkan dengan alasan; tampilkan jam kembali & total harga.",
+      "depends_on": [
+        "T-046",
+        "T-058"
+      ],
+      "refs": [
+        "F2.1",
+        "F2.3",
+        "F2.4"
+      ],
+      "acceptance_criteria": [
+        "Slot di luar jam operasional tidak bisa dipilih",
+        "Jam kembali tampil dalam WIB"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-060",
+      "epic": "E05",
+      "area": "FE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Form data penyewa & ringkasan pesanan",
+      "description": "Nama, nomor WhatsApp, catatan (tanpa aksesori), validasi sisi klien, ringkasan sebelum kirim.",
+      "depends_on": [
+        "T-059"
+      ],
+      "refs": [
+        "F2.6"
+      ],
+      "acceptance_criteria": [
+        "Nomor WA tidak valid ditandai sebelum submit"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-061",
+      "epic": "E05",
+      "area": "FE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Submit pesanan & halaman sukses",
+      "description": "Kirim ke POST /api/bookings; halaman sukses menampilkan kode booking (tombol salin), instruksi transfer, batas bayar, pengingat membawa jaminan identitas, link cek status.",
+      "depends_on": [
+        "T-045",
+        "T-060"
+      ],
+      "refs": [
+        "F2.9"
+      ],
+      "acceptance_criteria": [
+        "Tombol kirim dinonaktifkan saat loading (cegah double submit)"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-062",
+      "epic": "E05",
+      "area": "FE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Penanganan pemesanan ditolak (bentrok / batas)",
+      "description": "Tampilkan pesan jelas dari 409/422/429, tombol cepat untuk memilih jam saran atau kamera alternatif.",
+      "depends_on": [
+        "T-061",
+        "T-044"
+      ],
+      "refs": [
+        "F2.8"
+      ],
+      "acceptance_criteria": [
+        "Klik saran 15:00 langsung mengisi ulang form"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-063",
+      "epic": "E05",
+      "area": "FE",
+      "priority": "P1",
+      "week": 2,
+      "estimate": "S",
+      "title": "Prefill form pemesanan dari query string",
+      "description": "Dukung ?qty_24h=&qty_6h=&start_at= agar dari rekomendasi/katalog langsung terisi.",
+      "depends_on": [
+        "T-059"
+      ],
+      "refs": [
+        "F4.3"
+      ],
+      "acceptance_criteria": [
+        "URL dari halaman rekomendasi membuka form dengan paket & jadwal terisi"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-064",
+      "epic": "E06",
+      "area": "BE",
+      "priority": "P1",
+      "week": 2,
+      "estimate": "S",
+      "title": "Endpoint GET /api/bookings/track",
+      "description": "Query code + phone_last4. Kembalikan status, kamera, jam ambil & kembali, total, instruksi pembayaran, batas bayar, pengingat jaminan. Respons 404 seragam untuk kode salah/nomor salah; dibatasi rate limit.",
+      "depends_on": [
+        "T-045",
+        "T-041",
+        "T-047"
+      ],
+      "refs": [
+        "F5.1",
+        "NF5",
+        "A-10"
+      ],
+      "acceptance_criteria": [
+        "4 digit salah -> 404 tanpa membocorkan bahwa kode ada",
+        "Tidak mengembalikan nomor WA lengkap"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-065",
+      "epic": "E06",
+      "area": "FE",
+      "priority": "P1",
+      "week": 2,
+      "estimate": "S",
+      "title": "Halaman cek status pesanan",
+      "description": "Form kode booking + 4 digit WA, tampilan status dengan badge warna dan info pembayaran/jaminan. Mendukung ?code= dari halaman sukses.",
+      "depends_on": [
+        "T-064",
+        "T-051"
+      ],
+      "refs": [
+        "F5.1"
+      ],
+      "acceptance_criteria": [
+        "Status KEDALUWARSA/DITOLAK menampilkan penjelasan singkat"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-066",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "State machine status booking + helper log",
+      "description": "Definisikan transisi valid (A-06) dan helper changeStatus(booking, to, user, note) yang mengunci baris booking, memvalidasi transisi, menulis booking_status_logs, dan mengembalikan event untuk real-time.",
+      "depends_on": [
+        "T-017"
+      ],
+      "refs": [
+        "PRD 9",
+        "ERD 4",
+        "F3.12",
+        "A-06"
+      ],
+      "acceptance_criteria": [
+        "Transisi tidak valid (mis. SELESAI -> DIKONFIRMASI) -> 409",
+        "Setiap perubahan tercatat dengan changed_by"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-067",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Endpoint GET /api/admin/bookings",
+      "description": "Filter status, rentang tanggal (start_at), source, unit/model; pencarian kode/nama; pagination; sertakan flag turunan is_late dan is_unpaid_past_pickup.",
+      "depends_on": [
+        "T-028",
+        "T-016"
+      ],
+      "refs": [
+        "F3.3",
+        "ERD 4"
+      ],
+      "acceptance_criteria": [
+        "Cari sebagian kode booking berhasil",
+        "Terlambat dihitung: SEDANG_DISEWA dan NOW() > end_at"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-068",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "S",
+      "title": "Endpoint GET /api/admin/bookings/:id (detail + riwayat)",
+      "description": "Detail booking lengkap termasuk unit, model, dan booking_status_logs beserta nama pengubah.",
+      "depends_on": [
+        "T-067"
+      ],
+      "refs": [
+        "F3.12",
+        "A-12"
+      ],
+      "acceptance_criteria": [
+        "Log tampil urut waktu, 'Sistem' bila changed_by NULL"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-069",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Endpoint PATCH /api/admin/bookings/:id/status",
+      "description": "Aksi: konfirmasi, tolak, tandai diambil (wajib deposit_type, isi picked_up_at), tandai selesai (isi returned_at), batalkan. Memakai state machine T-066.",
+      "depends_on": [
+        "T-066",
+        "T-028"
+      ],
+      "refs": [
+        "F3.4",
+        "F3.5"
+      ],
+      "acceptance_criteria": [
+        "Tandai diambil tanpa deposit_type -> 422",
+        "Tidak menyimpan nomor/foto identitas"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-070",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "M",
+      "title": "Endpoint GET /api/admin/dashboard/summary",
+      "description": "Ringkasan hari ini (WIB): booking baru, menunggu pembayaran, jadwal ambil hari ini, jadwal kembali hari ini, unit tersedia sekarang, unit terlambat kembali (+ booking berikutnya yang terdampak, A-05), booking belum dibayar yang lewat jam ambil.",
+      "depends_on": [
+        "T-067"
+      ],
+      "refs": [
+        "F3.2",
+        "A-05"
+      ],
+      "acceptance_criteria": [
+        "Angka sesuai data seed demo",
+        "Booking belum bayar lewat jam ambil (sebelum 23:59) muncul di peringatan"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-071",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "M",
+      "title": "Endpoint POST /api/admin/bookings (booking manual)",
+      "description": "Pesanan dari WA/IG: source='manual', created_by=user, status awal DIKONFIRMASI atau MENUNGGU_PEMBAYARAN (expires_at dihitung). Pilih model (unit otomatis) atau unit spesifik. Aturan bentrok sama lewat T-038. Tidak dibatasi max_unpaid (A-11).",
+      "depends_on": [
+        "T-038",
+        "T-066",
+        "T-035",
+        "T-034"
+      ],
+      "refs": [
+        "F3.8",
+        "A-11"
+      ],
+      "acceptance_criteria": [
+        "Booking manual yang bentrok ditolak 409"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-072",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Blokir unit untuk rentang waktu (servis)",
+      "description": "Varian POST /api/admin/bookings dengan type=block: source='block', status BLOKIR, qty 0, total 0, notes = alasan. Tetap cek bentrok; hapus blokir = ubah ke DIBATALKAN.",
+      "depends_on": [
+        "T-071"
+      ],
+      "refs": [
+        "F3.11",
+        "A-01",
+        "A-09"
+      ],
+      "acceptance_criteria": [
+        "Slot yang diblokir tidak bisa dipesan customer",
+        "Blokir yang menabrak booking aktif ditolak dengan daftar booking yang bentrok"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-073",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "M",
+      "title": "Endpoint PATCH /api/admin/bookings/:id/extend",
+      "description": "Perpanjang end_at untuk booking DIKONFIRMASI/SEDANG_DISEWA, dalam transaksi + lock unit, cek bentrok (exclude diri sendiri) dan jam operasional; tanpa denda; catat log 'Perpanjang X jam'.",
+      "depends_on": [
+        "T-037",
+        "T-066"
+      ],
+      "refs": [
+        "PRD ketentuan teknis",
+        "R3"
+      ],
+      "acceptance_criteria": [
+        "Perpanjangan yang menabrak booking berikutnya ditolak dengan peringatan berisi kode booking tersebut"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-074",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "M",
+      "title": "Endpoint PATCH /api/admin/bookings/:id/unit (pindah unit)",
+      "description": "Pindah ke unit lain dari model yang sama; lock unit tujuan, cek bentrok, update, log 'Pindah ke <unit_code>'.",
+      "depends_on": [
+        "T-038",
+        "T-066"
+      ],
+      "refs": [
+        "F2.7",
+        "F3.13"
+      ],
+      "acceptance_criteria": [
+        "Pindah M10 putih -> hitam yang sedang terpakai ditolak",
+        "Pindah ke unit model lain ditolak 422"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-075",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "M",
+      "title": "Endpoint GET /api/admin/schedule",
+      "description": "Data timeline per unit (8 resource) untuk rentang from-to: blok booking (status, kode, nama) + blok jeda buffer setelah tiap booking + blok blokir.",
+      "depends_on": [
+        "T-067"
+      ],
+      "refs": [
+        "F3.6"
+      ],
+      "acceptance_criteria": [
+        "Format langsung bisa dipakai FullCalendar resource timeline"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-076",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "M",
+      "title": "CRUD /api/admin/cameras (owner)",
+      "description": "Tambah/ubah model (spesifikasi, deskripsi, tipe), nonaktifkan model (soft), validasi nama unik.",
+      "depends_on": [
+        "T-029",
+        "T-012"
+      ],
+      "refs": [
+        "F3.7",
+        "NF6"
+      ],
+      "acceptance_criteria": [
+        "Karyawan -> 403",
+        "Model nonaktif hilang dari katalog"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-077",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "S",
+      "title": "CRUD /api/admin/packages (owner)",
+      "description": "Ubah harga, aktif/nonaktif paket 6h/24h per model. Booking lama tetap memakai price snapshot.",
+      "depends_on": [
+        "T-076"
+      ],
+      "refs": [
+        "F3.7",
+        "R7"
+      ],
+      "acceptance_criteria": [
+        "Ubah harga tidak mengubah total_price booking lama"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-078",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "S",
+      "title": "CRUD /api/admin/units (owner)",
+      "description": "Tambah unit (unit_code, warna, catatan kondisi), ubah status active/maintenance/inactive. Hapus hanya bila belum punya booking.",
+      "depends_on": [
+        "T-076"
+      ],
+      "refs": [
+        "F3.7",
+        "R8",
+        "A-09"
+      ],
+      "acceptance_criteria": [
+        "Hapus unit dengan riwayat booking ditolak dengan saran nonaktifkan"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-079",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Kelola foto kamera (owner)",
+      "description": "Tambah (upload ke folder/storage atau input URL), hapus, set foto utama, ubah urutan.",
+      "depends_on": [
+        "T-076"
+      ],
+      "refs": [
+        "F3.7"
+      ],
+      "acceptance_criteria": [
+        "Hanya satu foto is_primary per model",
+        "Validasi tipe & ukuran file"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-080",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Kelola skor tag kebutuhan per kamera (owner)",
+      "description": "GET/PUT skor camera_purpose_scores per model (1-5) agar owner bisa menyesuaikan rekomendasi.",
+      "depends_on": [
+        "T-076",
+        "T-025"
+      ],
+      "refs": [
+        "F3.7",
+        "R9",
+        "A-12"
+      ],
+      "acceptance_criteria": [
+        "Skor di luar 1-5 ditolak 422"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-081",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Endpoint GET/PUT /api/admin/settings (owner)",
+      "description": "Ubah buffer_minutes, open_time, close_time, slot_interval_minutes, max_unpaid_per_phone, bank_info dengan validasi; invalidasi cache.",
+      "depends_on": [
+        "T-022",
+        "T-029"
+      ],
+      "refs": [
+        "PRD 5.1",
+        "ERD 3.9"
+      ],
+      "acceptance_criteria": [
+        "open_time >= close_time ditolak",
+        "Karyawan -> 403"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-082",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Endpoint GET /api/admin/users & PATCH /api/admin/users/:id (owner)",
+      "description": "Daftar akun, reset password karyawan, aktif/nonaktifkan akun. Owner tidak bisa menonaktifkan dirinya sendiri.",
+      "depends_on": [
+        "T-029"
+      ],
+      "refs": [
+        "F3.10"
+      ],
+      "acceptance_criteria": [
+        "Akun nonaktif langsung tidak bisa memakai token lamanya"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-083",
+      "epic": "E07",
+      "area": "BE",
+      "priority": "P2",
+      "week": 4,
+      "estimate": "S",
+      "title": "Endpoint POST /api/admin/users (tambah akun)",
+      "description": "Owner menambah akun karyawan baru.",
+      "depends_on": [
+        "T-082"
+      ],
+      "refs": [
+        "F3.10"
+      ],
+      "acceptance_criteria": [
+        "Email ganda ditolak"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-084",
+      "epic": "E08",
+      "area": "FE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Layout dashboard (sidebar desktop / bottom nav HP)",
+      "description": "Navigasi: Ringkasan, Booking, Timeline, Booking Manual, Kamera*, Unit*, Pengaturan*, Akun* (*owner). Nama & role user, logout.",
+      "depends_on": [
+        "T-032"
+      ],
+      "refs": [
+        "NF2",
+        "PRD 5.1"
+      ],
+      "acceptance_criteria": [
+        "Nyaman dipakai di HP karyawan"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-085",
+      "epic": "E08",
+      "area": "FE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Halaman daftar booking",
+      "description": "Tabel (desktop) / kartu (HP), filter status & tanggal, pencarian kode/nama, badge status + badge TERLAMBAT.",
+      "depends_on": [
+        "T-067",
+        "T-084"
+      ],
+      "refs": [
+        "F3.3"
+      ],
+      "acceptance_criteria": [
+        "Filter tersimpan di query string"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-086",
+      "epic": "E08",
+      "area": "FE",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Detail booking + tombol aksi status + riwayat",
+      "description": "Tombol muncul sesuai status saat ini (Konfirmasi, Tolak, Tandai Diambil, Tandai Selesai, Batalkan) dengan konfirmasi; modal pilih jenis jaminan (KTP / kartu pelajar / KTM / lainnya); riwayat log.",
+      "depends_on": [
+        "T-068",
+        "T-069",
+        "T-085"
+      ],
+      "refs": [
+        "F3.4",
+        "F3.5",
+        "F3.12"
+      ],
+      "acceptance_criteria": [
+        "Tidak ada input nomor/foto identitas"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-087",
+      "epic": "E08",
+      "area": "FE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "M",
+      "title": "Halaman ringkasan hari ini",
+      "description": "Kartu angka + daftar peringatan (terlambat kembali, belum bayar lewat jam ambil) dengan aksi cepat (tolak/perpanjang/pindah unit).",
+      "depends_on": [
+        "T-070",
+        "T-084"
+      ],
+      "refs": [
+        "F3.2"
+      ],
+      "acceptance_criteria": [
+        "Klik peringatan membuka detail booking"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-088",
+      "epic": "E08",
+      "area": "FE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "M",
+      "title": "Modal perpanjang jam kembali & pindah unit",
+      "description": "Perpanjang: pilih jam kembali baru, tampilkan peringatan bentrok. Pindah unit: daftar unit lain dari model yang sama beserta status ketersediaan.",
+      "depends_on": [
+        "T-073",
+        "T-074",
+        "T-086"
+      ],
+      "refs": [
+        "F3.13",
+        "PRD ketentuan teknis"
+      ],
+      "acceptance_criteria": [
+        "Pesan penolakan menyebut booking yang bentrok"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-089",
+      "epic": "E08",
+      "area": "FE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "M",
+      "title": "Form booking manual",
+      "description": "Pilih model (atau unit), paket, tanggal & jam (memakai komponen slot), data customer, status awal.",
+      "depends_on": [
+        "T-071",
+        "T-059"
+      ],
+      "refs": [
+        "F3.8"
+      ],
+      "acceptance_criteria": [
+        "Booking manual langsung muncul di daftar & timeline"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-090",
+      "epic": "E08",
+      "area": "FE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Form blokir unit",
+      "description": "Pilih unit, rentang waktu bebas, alasan; daftar blokir aktif + tombol hapus blokir.",
+      "depends_on": [
+        "T-072",
+        "T-084"
+      ],
+      "refs": [
+        "F3.11"
+      ],
+      "acceptance_criteria": [
+        "Blokir tampil di timeline dengan warna berbeda"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-091",
+      "epic": "E08",
+      "area": "FE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "L",
+      "title": "Timeline jadwal per unit (harian & mingguan)",
+      "description": "FullCalendar resource timeline (atau react-big-calendar): 8 baris unit, skala 06:00-24:00, warna per status, blok jeda 1 jam berwarna beda, klik blok membuka detail.",
+      "depends_on": [
+        "T-075",
+        "T-084"
+      ],
+      "refs": [
+        "F3.6"
+      ],
+      "acceptance_criteria": [
+        "Tampilan harian & mingguan bisa diganti",
+        "Bisa digeser horizontal di HP"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-092",
+      "epic": "E08",
+      "area": "FE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "L",
+      "title": "Halaman kelola kamera (owner)",
+      "description": "Daftar model + form tambah/edit: spesifikasi, foto, harga per paket (aktifkan 6h/24h), skor tag kebutuhan.",
+      "depends_on": [
+        "T-076",
+        "T-077",
+        "T-079",
+        "T-080",
+        "T-084"
+      ],
+      "refs": [
+        "F3.7",
+        "NF6"
+      ],
+      "acceptance_criteria": [
+        "Owner bisa menambah kamera baru tanpa bantuan tim dan langsung tampil di katalog"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-093",
+      "epic": "E08",
+      "area": "FE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "S",
+      "title": "Halaman kelola unit (owner)",
+      "description": "Daftar unit per model, tambah unit (kode, warna), ubah status active/maintenance/inactive.",
+      "depends_on": [
+        "T-078",
+        "T-084"
+      ],
+      "refs": [
+        "F3.7"
+      ],
+      "acceptance_criteria": [
+        "Unit maintenance tidak dipilih saat alokasi"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-094",
+      "epic": "E08",
+      "area": "FE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Halaman pengaturan (owner)",
+      "description": "Form jeda, jam operasional, interval slot, batas belum bayar, info rekening.",
+      "depends_on": [
+        "T-081",
+        "T-084"
+      ],
+      "refs": [
+        "PRD 5.1"
+      ],
+      "acceptance_criteria": [
+        "Perubahan info rekening langsung tampil di halaman sukses booking"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-095",
+      "epic": "E08",
+      "area": "FE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Halaman kelola akun karyawan (owner)",
+      "description": "Daftar akun, reset password, aktif/nonaktifkan.",
+      "depends_on": [
+        "T-082",
+        "T-084"
+      ],
+      "refs": [
+        "F3.10"
+      ],
+      "acceptance_criteria": [
+        "Reset password menampilkan konfirmasi"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-096",
+      "epic": "E08",
+      "area": "FE",
+      "priority": "P2",
+      "week": 4,
+      "estimate": "S",
+      "title": "Form tambah akun karyawan",
+      "description": "Owner menambah akun baru dari dashboard.",
+      "depends_on": [
+        "T-083",
+        "T-095"
+      ],
+      "refs": [
+        "F3.10"
+      ],
+      "acceptance_criteria": [
+        "Akun baru bisa langsung login"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-097",
+      "epic": "E09",
+      "area": "BE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "M",
+      "title": "Setup Socket.IO server",
+      "description": "Pasang Socket.IO di server Express. Namespace admin: autentikasi JWT saat handshake, join room 'admin'. Namespace publik tanpa auth hanya untuk availability:changed.",
+      "depends_on": [
+        "T-028"
+      ],
+      "refs": [
+        "F3.9",
+        "PRD 11 event"
+      ],
+      "acceptance_criteria": [
+        "Koneksi admin tanpa token ditolak",
+        "Namespace publik tidak menerima data customer"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-098",
+      "epic": "E09",
+      "area": "BE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "M",
+      "title": "Emit event real-time dari domain service",
+      "description": "Event bus internal: booking:created, booking:updated (status, jam, unit), availability:changed (model_id, rentang). Emit hanya setelah transaksi commit. Dipanggil dari booking web, manual, status, extend, pindah unit, blokir, cron.",
+      "depends_on": [
+        "T-097",
+        "T-045",
+        "T-069",
+        "T-071"
+      ],
+      "refs": [
+        "F3.9",
+        "PRD 11 event"
+      ],
+      "acceptance_criteria": [
+        "Tidak ada event untuk transaksi yang di-rollback"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-099",
+      "epic": "E09",
+      "area": "FE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "M",
+      "title": "Client socket dashboard: update otomatis + toast + suara",
+      "description": "Saat event masuk: refresh/patch ringkasan, daftar booking, timeline, detail yang sedang dibuka; toast 'Booking baru OVC-...' dan suara notifikasi (bisa dimatikan).",
+      "depends_on": [
+        "T-097",
+        "T-084",
+        "T-085",
+        "T-087",
+        "T-091"
+      ],
+      "refs": [
+        "F3.9",
+        "G3"
+      ],
+      "acceptance_criteria": [
+        "Booking dari customer muncul di dashboard owner & karyawan < 3 detik tanpa refresh"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-100",
+      "epic": "E09",
+      "area": "FE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Client socket publik: refresh katalog & slot",
+      "description": "Halaman katalog/detail/form pesan mendengarkan availability:changed untuk model terkait dan memuat ulang slot.",
+      "depends_on": [
+        "T-097",
+        "T-056",
+        "T-059"
+      ],
+      "refs": [
+        "PRD 11 event"
+      ],
+      "acceptance_criteria": [
+        "Slot yang baru dipesan orang lain langsung menjadi tidak tersedia"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-101",
+      "epic": "E09",
+      "area": "FE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Fallback polling 5 detik",
+      "description": "Jika socket terputus/gagal, dashboard beralih ke polling 5 detik dan menampilkan indikator koneksi.",
+      "depends_on": [
+        "T-099"
+      ],
+      "refs": [
+        "PRD 16"
+      ],
+      "acceptance_criteria": [
+        "Matikan socket -> data tetap ter-update dalam <= 5 detik"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-102",
+      "epic": "E09",
+      "area": "FE",
+      "priority": "P2",
+      "week": 4,
+      "estimate": "S",
+      "title": "Status real-time di halaman cek status",
+      "description": "Halaman cek status join room per booking (setelah verifikasi kode + 4 digit) dan update saat status berubah.",
+      "depends_on": [
+        "T-097",
+        "T-065"
+      ],
+      "refs": [
+        "F5.2"
+      ],
+      "acceptance_criteria": [
+        "Owner konfirmasi -> status di HP customer berubah tanpa refresh"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-103",
+      "epic": "E10",
+      "area": "BE",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "M",
+      "title": "Cron auto-expire booking belum dibayar",
+      "description": "node-cron tiap 5 menit (timezone Asia/Jakarta): booking MENUNGGU_PEMBAYARAN dengan expires_at < NOW() -> KEDALUWARSA lewat state machine (changed_by NULL), emit booking:updated & availability:changed. Idempoten & aman bila berjalan ganda.",
+      "depends_on": [
+        "T-066",
+        "T-098"
+      ],
+      "refs": [
+        "F2.10",
+        "PRD 12 penjadwal",
+        "A-02"
+      ],
+      "acceptance_criteria": [
+        "Booking belum dibayar lewat 23:59 WIB hari H menjadi KEDALUWARSA dan slot tersedia lagi"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-104",
+      "epic": "E10",
+      "area": "BE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Deteksi booking terlambat & notifikasi dashboard",
+      "description": "Di job yang sama, deteksi SEDANG_DISEWA yang baru melewati end_at dan emit event agar dashboard menampilkan tanda TERLAMBAT (bukan status DB).",
+      "depends_on": [
+        "T-103"
+      ],
+      "refs": [
+        "F3.2",
+        "ERD 4"
+      ],
+      "acceptance_criteria": [
+        "Event terlambat hanya dikirim sekali per booking"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-105",
+      "epic": "E11",
+      "area": "DS",
+      "priority": "P1",
+      "week": 2,
+      "estimate": "S",
+      "title": "Rancang bobot skoring & kontrak API rekomendasi",
+      "description": "Tetapkan bobot (kecocokan tag, kedekatan harga, preferensi), normalisasi skor 0-1, dan schema request/response (Zod) sesuai kontrak PRD.",
+      "depends_on": [
+        "T-025"
+      ],
+      "refs": [
+        "F4.4",
+        "PRD M4 versi 1"
+      ],
+      "acceptance_criteria": [
+        "Dokumen bobot + contoh perhitungan tersedia"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-106",
+      "epic": "E11",
+      "area": "BE",
+      "priority": "P1",
+      "week": 2,
+      "estimate": "M",
+      "title": "Rekomendasi v1: filter keras",
+      "description": "Buang kamera yang: total harga > anggaran x 1.1, tidak punya paket diminta, tidak tersedia di jadwal (jika start_at diisi), tidak sesuai tipe preferensi.",
+      "depends_on": [
+        "T-043",
+        "T-036",
+        "T-105"
+      ],
+      "refs": [
+        "F4.2",
+        "PRD M4 versi 1"
+      ],
+      "acceptance_criteria": [
+        "Tidak pernah merekomendasikan kamera tidak tersedia atau tanpa paket yang diminta"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-107",
+      "epic": "E11",
+      "area": "BE",
+      "priority": "P1",
+      "week": 2,
+      "estimate": "M",
+      "title": "Rekomendasi v1: skoring & ranking",
+      "description": "Skor = w1 x skor tag kebutuhan + w2 x kedekatan harga ke anggaran + w3 x preferensi (needs_video, beginner_friendly). Ambil top 3.",
+      "depends_on": [
+        "T-106"
+      ],
+      "refs": [
+        "F4.2"
+      ],
+      "acceptance_criteria": [
+        "'foto instan' budget 50rb -> Instax Mini Evo peringkat 1",
+        "'wisuda' -> M10/X-A3 di atas"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-108",
+      "epic": "E11",
+      "area": "BE",
+      "priority": "P1",
+      "week": 2,
+      "estimate": "S",
+      "title": "Rekomendasi v1: generator alasan",
+      "description": "Buat 2-3 alasan singkat per hasil dari komponen skor (mis. 'Cocok untuk foto wisuda', 'Ada paket 6 jam Rp50rb', 'Sesuai anggaran').",
+      "depends_on": [
+        "T-107"
+      ],
+      "refs": [
+        "F4.2"
+      ],
+      "acceptance_criteria": [
+        "Setiap hasil punya minimal 1 alasan"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-109",
+      "epic": "E11",
+      "area": "BE",
+      "priority": "P1",
+      "week": 2,
+      "estimate": "S",
+      "title": "Endpoint POST /api/recommendations",
+      "description": "Sesuai kontrak PRD. Jika hasil kosong, kembalikan saran (ganti jam, ganti paket, naikkan budget).",
+      "depends_on": [
+        "T-108"
+      ],
+      "refs": [
+        "F4.4",
+        "PRD M4 kriteria"
+      ],
+      "acceptance_criteria": [
+        "Respons sesuai contoh kontrak di PRD",
+        "Hasil kosong berisi saran"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-110",
+      "epic": "E11",
+      "area": "FE",
+      "priority": "P1",
+      "week": 2,
+      "estimate": "M",
+      "title": "Form rekomendasi",
+      "description": "Pilihan acara (8 tag), anggaran, durasi (6 jam / 24 jam / kombinasi), jadwal opsional, preferensi (foto/video, mudah dipakai, tipe). Mobile-first.",
+      "depends_on": [
+        "T-051"
+      ],
+      "refs": [
+        "F4.1"
+      ],
+      "acceptance_criteria": [
+        "Form bisa diisi < 1 menit di HP"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-111",
+      "epic": "E11",
+      "area": "FE",
+      "priority": "P1",
+      "week": 2,
+      "estimate": "S",
+      "title": "Tampilan hasil top 3 + CTA ke pemesanan",
+      "description": "Kartu hasil dengan harga total & alasan; tombol 'Lihat detail' dan 'Sewa sekarang' (prefill paket & jadwal). Tampilkan saran jika kosong.",
+      "depends_on": [
+        "T-109",
+        "T-110",
+        "T-063"
+      ],
+      "refs": [
+        "F4.2",
+        "F4.3"
+      ],
+      "acceptance_criteria": [
+        "Klik 'Sewa sekarang' membuka form dengan paket & jadwal terisi"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-112",
+      "epic": "E11",
+      "area": "DS",
+      "priority": "P2",
+      "week": 1,
+      "estimate": "M",
+      "title": "Buat data sintetis kebutuhan customer",
+      "description": "Dataset sintetis (acara, anggaran, durasi, preferensi -> kamera pilihan) untuk evaluasi dan model v2.",
+      "depends_on": [
+        "T-023"
+      ],
+      "refs": [
+        "PRD 14 minggu 1"
+      ],
+      "acceptance_criteria": [
+        "Dataset + penjelasan cara pembuatan tersimpan di repo"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-113",
+      "epic": "E11",
+      "area": "DS",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "M",
+      "title": "Evaluasi relevansi 10 skenario bersama owner",
+      "description": "Susun 10 skenario uji, jalankan ke endpoint, minta owner menilai relevan/tidak, catat hasil.",
+      "depends_on": [
+        "T-109"
+      ],
+      "refs": [
+        "PRD 4.3"
+      ],
+      "acceptance_criteria": [
+        ">= 8 dari 10 skenario dinilai relevan oleh owner"
+      ],
+      "status": "review",
+      "assignee": null,
+      "notes": "Cek otomatis 10/10 sesuai harapan tim (npm run eval:reco). Penilaian resmi owner diisi di DOCS/evaluasi-rekomendasi.md saat uji bersama UMKM."
+    },
+    {
+      "id": "T-114",
+      "epic": "E11",
+      "area": "DS",
+      "priority": "P2",
+      "week": 3,
+      "estimate": "L",
+      "title": "Rekomendasi v2 (FastAPI, similarity/KNN) — opsional",
+      "description": "Service Python dengan kontrak sama, dilatih dari data sintetis; backend tetap menerapkan filter ketersediaan.",
+      "depends_on": [
+        "T-112",
+        "T-105"
+      ],
+      "refs": [
+        "PRD M4 versi 2"
+      ],
+      "acceptance_criteria": [
+        "Endpoint v2 mengembalikan format identik dengan v1"
+      ],
+      "status": "done",
+      "assignee": null,
+      "notes": "Digantikan layanan AI tim AE (ai-service/, T-141). recommender/ disimpan sebagai pembanding."
+    },
+    {
+      "id": "T-115",
+      "epic": "E11",
+      "area": "BE",
+      "priority": "P2",
+      "week": 3,
+      "estimate": "S",
+      "title": "Adapter rekomendasi v1/v2 + fallback",
+      "description": "Pilih engine via env (RECOMMENDER=v1|v2); jika v2 timeout/error, otomatis pakai v1.",
+      "depends_on": [
+        "T-109",
+        "T-114"
+      ],
+      "refs": [
+        "F4.4",
+        "PRD 16"
+      ],
+      "acceptance_criteria": [
+        "Matikan service v2 -> endpoint tetap memberi hasil v1"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-116",
+      "epic": "E11",
+      "area": "DS",
+      "priority": "P1",
+      "week": 4,
+      "estimate": "S",
+      "title": "Penyesuaian bobot dari feedback owner",
+      "description": "Tuning bobot/skor tag berdasarkan hasil T-113 dan uji pengguna.",
+      "depends_on": [
+        "T-113"
+      ],
+      "refs": [
+        "PRD 14 minggu 4"
+      ],
+      "acceptance_criteria": [
+        "Perubahan bobot terdokumentasi beserta alasannya"
+      ],
+      "status": "blocked",
+      "assignee": null,
+      "notes": "Menunggu penilaian owner di DOCS/evaluasi-rekomendasi.md (T-113). Bobot ada di WEIGHTS pada recommendation.service.js, skor tag bisa diubah owner di Kelola Kamera."
+    },
+    {
+      "id": "T-117",
+      "epic": "E12",
+      "area": "DEVOPS",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Pilih hosting & provision MySQL production",
+      "description": "Backend + MySQL di Railway/Render (wajib dukung WebSocket), frontend di Vercel/Netlify. Set time_zone DB +07:00 dan env TZ=Asia/Jakarta.",
+      "depends_on": [
+        "T-006"
+      ],
+      "refs": [
+        "F6.1",
+        "NF7",
+        "PRD 12"
+      ],
+      "acceptance_criteria": [
+        "SELECT NOW() di DB hosting menunjukkan jam WIB"
+      ],
+      "status": "blocked",
+      "assignee": null,
+      "notes": "Butuh akun hosting (Railway). Semua konfigurasi siap: Dockerfile, railway.json, frontend/vercel.json, langkah di DOCS/deploy.md."
+    },
+    {
+      "id": "T-118",
+      "epic": "E12",
+      "area": "DEVOPS",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "M",
+      "title": "Deploy backend + migrasi + seed",
+      "description": "Konfigurasi env (DB, JWT_SECRET, CORS origin, kredensial seed), jalankan migrasi & seed, pastikan cron & Socket.IO aktif (single instance).",
+      "depends_on": [
+        "T-117",
+        "T-045",
+        "T-097",
+        "T-103"
+      ],
+      "refs": [
+        "F6.1",
+        "F6.2"
+      ],
+      "acceptance_criteria": [
+        "GET /api/health publik 200",
+        "Koneksi WebSocket dari browser berhasil"
+      ],
+      "status": "blocked",
+      "assignee": null,
+      "notes": "Butuh akun hosting (Railway). Semua konfigurasi siap: Dockerfile, railway.json, frontend/vercel.json, langkah di DOCS/deploy.md."
+    },
+    {
+      "id": "T-119",
+      "epic": "E12",
+      "area": "DEVOPS",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Deploy frontend",
+      "description": "Build Vite dengan VITE_API_URL & VITE_SOCKET_URL, SPA rewrite ke index.html.",
+      "depends_on": [
+        "T-118"
+      ],
+      "refs": [
+        "F6.1"
+      ],
+      "acceptance_criteria": [
+        "Refresh di /kamera/1 tidak 404"
+      ],
+      "status": "blocked",
+      "assignee": null,
+      "notes": "Butuh akun hosting (Railway). Semua konfigurasi siap: Dockerfile, railway.json, frontend/vercel.json, langkah di DOCS/deploy.md."
+    },
+    {
+      "id": "T-120",
+      "epic": "E12",
+      "area": "BE",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Hardening keamanan production",
+      "description": "helmet, CORS hanya domain frontend, HTTPS, JWT_SECRET kuat, matikan stack trace, trust proxy untuk rate limit.",
+      "depends_on": [
+        "T-118"
+      ],
+      "refs": [
+        "NF4"
+      ],
+      "acceptance_criteria": [
+        "Request dari origin lain ditolak CORS"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-121",
+      "epic": "E12",
+      "area": "QA",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "Smoke test alur utama di URL publik",
+      "description": "Katalog -> rekomendasi -> pilih jadwal -> pesan -> muncul di dashboard owner & karyawan -> konfirmasi -> cek status.",
+      "depends_on": [
+        "T-119",
+        "T-120"
+      ],
+      "refs": [
+        "PRD 4.2",
+        "PRD 14 minggu 3"
+      ],
+      "acceptance_criteria": [
+        "Alur utama end-to-end berjalan di URL publik"
+      ],
+      "status": "review",
+      "assignee": null,
+      "notes": "Smoke test (npm run smoke) 12/12 lulus di mode production lokal. Tinggal dijalankan ke URL publik setelah T-118/T-119."
+    },
+    {
+      "id": "T-122",
+      "epic": "E13",
+      "area": "QA",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Unit test util waktu, paket & harga",
+      "description": "Uji computeEndAt, jam operasional (batas 06:00, 24:00, 23:30), expires_at (23:59:59), validasi paket, total harga & saran hemat. Jalankan dengan TZ=UTC untuk memastikan tidak bergantung zona OS.",
+      "depends_on": [
+        "T-033",
+        "T-034",
+        "T-035",
+        "T-036",
+        "T-040"
+      ],
+      "refs": [
+        "PRD 15",
+        "A-03"
+      ],
+      "acceptance_criteria": [
+        "Semua test lulus di TZ=UTC dan TZ=Asia/Jakarta"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-123",
+      "epic": "E13",
+      "area": "QA",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Integration test tabel contoh bentrok PRD",
+      "description": "5 kasus X-A3 dari PRD (14:30 ditolak, 15:00 diterima, 06:00-07:30 ditolak, lintas hari diterima, 24+6 jam lalu 14:00 ditolak) terhadap DB test.",
+      "depends_on": [
+        "T-045"
+      ],
+      "refs": [
+        "PRD aturan anti double booking"
+      ],
+      "acceptance_criteria": [
+        "Kelima kasus memberi hasil sesuai PRD"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-124",
+      "epic": "E13",
+      "area": "QA",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Uji konkurensi double booking",
+      "description": "Kirim N request paralel untuk unit terakhir di jam sama (X-A3 dan M10 3 request); ulangi beberapa kali.",
+      "depends_on": [
+        "T-045"
+      ],
+      "refs": [
+        "NF1",
+        "PRD 4.3"
+      ],
+      "acceptance_criteria": [
+        "Unit tunggal: tepat 1 berhasil",
+        "M10: tepat 2 berhasil dengan unit berbeda",
+        "0 double booking"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-125",
+      "epic": "E13",
+      "area": "QA",
+      "priority": "P0",
+      "week": 2,
+      "estimate": "M",
+      "title": "Test API skenario customer (PRD 15)",
+      "description": "Skenario pemesanan: X-A3 08:00/14:30/15:00, 6 jam mulai 19:00, 24 jam mulai 05:00, M10 3 customer, M10 24+6 jam = Rp140.000, IXUS 2x24 = Rp90.000, paket 6 jam IXUS ditolak, batas belum bayar per WA, cek status.",
+      "depends_on": [
+        "T-045",
+        "T-064"
+      ],
+      "refs": [
+        "PRD 15"
+      ],
+      "acceptance_criteria": [
+        "Semua skenario customer PRD 15 lulus otomatis"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-126",
+      "epic": "E13",
+      "area": "QA",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "M",
+      "title": "Test API skenario dashboard (PRD 15)",
+      "description": "Pindah unit ke unit terpakai ditolak, perpanjangan bentrok ditolak, karyawan ke endpoint harga -> 403, tanpa token -> 401, transisi status tidak valid ditolak, log changed_by tercatat.",
+      "depends_on": [
+        "T-069",
+        "T-073",
+        "T-074",
+        "T-077"
+      ],
+      "refs": [
+        "PRD 15",
+        "M3 kriteria"
+      ],
+      "acceptance_criteria": [
+        "Semua skenario dashboard PRD 15 lulus otomatis"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-127",
+      "epic": "E13",
+      "area": "QA",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "S",
+      "title": "Test kedaluwarsa & batas 23:59",
+      "description": "Booking belum dibayar lewat jam ambil tapi < 23:59 tetap MENUNGGU_PEMBAYARAN dan muncul di peringatan; lewat 23:59 -> KEDALUWARSA dan slot tersedia (mock waktu).",
+      "depends_on": [
+        "T-103",
+        "T-070"
+      ],
+      "refs": [
+        "PRD 15",
+        "F2.10"
+      ],
+      "acceptance_criteria": [
+        "Kedua skenario kedaluwarsa PRD 15 lulus"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-128",
+      "epic": "E13",
+      "area": "QA",
+      "priority": "P0",
+      "week": 3,
+      "estimate": "S",
+      "title": "Uji latensi real-time & multi-dashboard",
+      "description": "Buka dashboard owner & karyawan di 2 perangkat, buat booking dari HP ketiga, ukur waktu muncul.",
+      "depends_on": [
+        "T-099"
+      ],
+      "refs": [
+        "PRD 4.3",
+        "NF3"
+      ],
+      "acceptance_criteria": [
+        "< 3 detik di kedua dashboard",
+        "Timeline keduanya sama"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-129",
+      "epic": "E13",
+      "area": "QA",
+      "priority": "P1",
+      "week": 4,
+      "estimate": "S",
+      "title": "Uji responsif HP & performa katalog",
+      "description": "Cek halaman customer & dashboard di lebar 360-414px; ukur waktu tampil katalog dengan throttling 4G (Lighthouse); optimasi gambar bila perlu.",
+      "depends_on": [
+        "T-119"
+      ],
+      "refs": [
+        "NF2",
+        "NF3"
+      ],
+      "acceptance_criteria": [
+        "Katalog tampil < 3 detik pada simulasi 4G",
+        "Tidak ada scroll horizontal tak disengaja"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-130",
+      "epic": "E13",
+      "area": "QA",
+      "priority": "P1",
+      "week": 4,
+      "estimate": "M",
+      "title": "Uji pengguna bersama UMKM + form penilaian",
+      "description": "Owner menambah kamera/harga; karyawan menerima booking dari HP lain, konfirmasi, catat jaminan, tandai selesai; keduanya melihat timeline. UMKM mengisi form penilaian (kemudahan, kesesuaian fitur, efektivitas, saran).",
+      "depends_on": [
+        "T-121"
+      ],
+      "refs": [
+        "PRD 4.2",
+        "PRD 15 uji bersama UMKM"
+      ],
+      "acceptance_criteria": [
+        "Form penilaian terisi dan feedback dicatat sebagai task baru"
+      ],
+      "status": "review",
+      "assignee": null,
+      "notes": "Protokol & form penilaian siap di DOCS/uji-pengguna.md, skrip demo di DOCS/skrip-demo.md. Butuh sesi langsung dengan owner & karyawan (minggu 4)."
+    },
+    {
+      "id": "T-131",
+      "epic": "E13",
+      "area": "FE",
+      "priority": "P1",
+      "week": 4,
+      "estimate": "L",
+      "title": "Bug fixing & polish UI dari hasil uji",
+      "description": "Perbaiki bug & masukan UX dari T-129 dan T-130.",
+      "depends_on": [
+        "T-130"
+      ],
+      "refs": [
+        "PRD 14 minggu 4"
+      ],
+      "acceptance_criteria": [
+        "Tidak ada bug kritis terbuka sebelum demo"
+      ],
+      "status": "review",
+      "assignee": null,
+      "notes": "Bug yang ditemukan uji otomatis & visual sudah diperbaiki (deadlock kode booking, slot terpilih padahal terisi, scroll antar halaman, step input anggaran, tombol bandingkan tertutup foto, label timeline lintas hari, harga hardcode di beranda, kompresi & code splitting). Menunggu masukan dari uji pengguna (T-130)."
+    },
+    {
+      "id": "T-132",
+      "epic": "E14",
+      "area": "DOC",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "M",
+      "title": "Dokumentasi API",
+      "description": "Daftar endpoint publik & admin, contoh request/response, kode error, event WebSocket (Markdown atau OpenAPI).",
+      "depends_on": [
+        "T-045",
+        "T-069",
+        "T-109"
+      ],
+      "refs": [
+        "PRD 11"
+      ],
+      "acceptance_criteria": [
+        "Semua endpoint di PRD 11 terdokumentasi"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-133",
+      "epic": "E14",
+      "area": "DOC",
+      "priority": "P1",
+      "week": 3,
+      "estimate": "S",
+      "title": "README teknis: setup lokal & deploy",
+      "description": "Cara menjalankan docker MySQL, migrasi, seed, backend, frontend, recommender; daftar env; keputusan ORM & zona waktu.",
+      "depends_on": [
+        "T-006",
+        "T-118"
+      ],
+      "refs": [
+        "NF7"
+      ],
+      "acceptance_criteria": [
+        "Anggota baru bisa menjalankan proyek hanya dengan README"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-134",
+      "epic": "E14",
+      "area": "DOC",
+      "priority": "P1",
+      "week": 4,
+      "estimate": "M",
+      "title": "Panduan pengguna owner & karyawan",
+      "description": "Panduan bergambar singkat: login, konfirmasi bayar, tandai diambil + jaminan, selesai, perpanjang, pindah unit, booking manual, blokir, kelola kamera/harga.",
+      "depends_on": [
+        "T-131"
+      ],
+      "refs": [
+        "NF6",
+        "PRD 14 minggu 4"
+      ],
+      "acceptance_criteria": [
+        "Owner bisa mengikuti panduan tanpa bantuan tim"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "id": "T-135",
+      "epic": "E14",
+      "area": "DOC",
+      "priority": "P1",
+      "week": 4,
+      "estimate": "S",
+      "title": "Skrip demo & reset data demo",
+      "description": "Naskah demo mengikuti indikator PRD 4.2 (rekomendasi relevan, cek ketersediaan, tolak bentrok, dashboard tanpa refresh) + script reset DB ke data demo.",
+      "depends_on": [
+        "T-026",
+        "T-121"
+      ],
+      "refs": [
+        "PRD 4.2"
+      ],
+      "acceptance_criteria": [
+        "Demo bisa diulang dari kondisi awal yang sama"
+      ],
+      "status": "done",
+      "assignee": null
+    },
+    {
+      "epic": "E15",
+      "status": "done",
+      "assignee": null,
+      "id": "T-136",
+      "area": "BE",
+      "priority": "P1",
+      "week": 4,
+      "estimate": "S",
+      "title": "Tabel camera_sample_photos (hasil foto customer)",
+      "description": "Migrasi 010: foto hasil jepretan customer per model kamera, terpisah dari foto produk. Kolom caption, credit, is_published, sort_order, created_by.",
+      "depends_on": [
+        "T-012"
+      ],
+      "refs": [
+        "F1.4",
+        "F3.7"
+      ],
+      "acceptance_criteria": [
+        "Hapus model ikut menghapus hasil fotonya",
+        "Hanya is_published yang tampil ke publik"
+      ]
+    },
+    {
+      "epic": "E15",
+      "status": "done",
+      "assignee": null,
+      "id": "T-137",
+      "area": "BE",
+      "priority": "P1",
+      "week": 4,
+      "estimate": "M",
+      "title": "API & UI hasil foto customer",
+      "description": "Owner: unggah sampai 10 foto sekaligus (caption, kredit, wajib centang persetujuan customer), tampilkan/sembunyikan, ubah caption, geser urutan, hapus (file ikut dihapus). Publik: GET /api/sample-photos (filter per kamera, muat lagi), bagian \"Hasil foto dari customer\" di detail kamera, halaman /hasil-foto, lightbox (panah keyboard & swipe).",
+      "depends_on": [
+        "T-136",
+        "T-076"
+      ],
+      "refs": [
+        "F1.4",
+        "F3.7",
+        "NF5"
+      ],
+      "acceptance_criteria": [
+        "Karyawan -> 403",
+        "Foto disembunyikan tidak tampil di publik",
+        "Upload gagal tidak meninggalkan file"
+      ]
+    },
+    {
+      "epic": "E15",
+      "status": "done",
+      "assignee": null,
+      "id": "T-138",
+      "area": "FE",
+      "priority": "P1",
+      "week": 4,
+      "estimate": "M",
+      "title": "Foto produk: ganti, urutkan, kompres otomatis",
+      "description": "Tombol Ganti per foto (status foto utama & urutan tetap, file lama dihapus), geser urutan, dan kompres foto di browser (maks 1600 px, JPEG 0,85) sebelum unggah.",
+      "depends_on": [
+        "T-079",
+        "T-092"
+      ],
+      "refs": [
+        "F3.7",
+        "NF3"
+      ],
+      "acceptance_criteria": [
+        "Foto HP 3,7 MB terunggah sebagai ±380 KB",
+        "Ganti foto mempertahankan foto utama"
+      ]
+    },
+    {
+      "epic": "E15",
+      "status": "done",
+      "assignee": null,
+      "id": "T-139",
+      "area": "BE",
+      "priority": "P0",
+      "week": 4,
+      "estimate": "S",
+      "title": "Perbaikan: PATCH sebagian mengosongkan kolom lain",
+      "description": "Schema optionalString mengubah field yang tidak dikirim menjadi null, sehingga PATCH unit (status saja) menghapus warna/catatan, PATCH kamera (is_active saja) menghapus deskripsi, dan menyembunyikan hasil foto menghapus caption. Sekarang field yang tidak dikirim tetap tidak diubah; string kosong tetap bisa mengosongkan kolom.",
+      "depends_on": [],
+      "refs": [
+        "F3.7"
+      ],
+      "acceptance_criteria": [
+        "4 test regresi lulus"
+      ]
+    },
+    {
+      "epic": "E15",
+      "status": "done",
+      "assignee": null,
+      "id": "T-140",
+      "area": "QA",
+      "priority": "P1",
+      "week": 4,
+      "estimate": "S",
+      "title": "Test foto (API + browser)",
+      "description": "13 test API (tests/api/photos.test.js) + uji browser dengan foto 6000×4000 px: tambah, ganti, urutkan, unggah 3 hasil foto, sembunyikan, lightbox, galeri.",
+      "depends_on": [
+        "T-137",
+        "T-138"
+      ],
+      "refs": [],
+      "acceptance_criteria": [
+        "Total 131 test lulus"
+      ]
+    },
+    {
+      "epic": "E16",
+      "assignee": null,
+      "week": 4,
+      "refs": [
+        "DOCS/integrasi-ai-ds.md",
+        "ai-service/docs/kontrak_api.md"
+      ],
+      "id": "T-141",
+      "area": "BE",
+      "priority": "P1",
+      "estimate": "L",
+      "status": "done",
+      "title": "Integrasi layanan AI tim AE (rekomendasi, parse-need, asisten chat) lewat backend",
+      "description": "Kolom camera_models.ml_camera_id (migrasi 011), pemetaan kontrak website<->AE (domain/aiMapping.js), klien ai.service.js, engine RECOMMENDER=ai dengan fallback v1, endpoint /api/assistant/{status,parse-need,chat} dengan available_ids dari DB, widget chat & isi form otomatis di frontend, field ml_camera_id di Kelola Kamera.",
+      "depends_on": [
+        "T-114",
+        "T-115"
+      ],
+      "acceptance_criteria": [
+        "AI hanya mengurutkan ulang kandidat yang lolos filter keras",
+        "Chat dengan jadwal tidak pernah menawarkan kamera yang bentrok (termasuk jeda)",
+        "Layanan AI mati -> rekomendasi v1, chat 503 ramah",
+        "Test API dengan server AI palsu lulus + uji end-to-end dengan ai-service asli"
+      ]
+    },
+    {
+      "epic": "E16",
+      "assignee": null,
+      "week": 4,
+      "refs": [
+        "DOCS/integrasi-ai-ds.md",
+        "ai-service/docs/kontrak_api.md"
+      ],
+      "id": "T-142",
+      "area": "DS",
+      "priority": "P2",
+      "estimate": "M",
+      "status": "done",
+      "title": "Impor riwayat booking sintetis tim DS untuk demo",
+      "description": "seeders/dsHistory.js: bookings.csv + booking_items.csv (tanpa skenario_uji, status selesai/dibatalkan, sebelum hari ini-7) -> booking per unit tanpa bentrok + log status. Dipanggil demo:reset atau demo:import-ds.",
+      "depends_on": [
+        "T-026"
+      ],
+      "acceptance_criteria": [
+        "0 booking tumpang-tindih (termasuk jeda)",
+        "Idempoten"
+      ]
+    },
+    {
+      "epic": "E16",
+      "assignee": null,
+      "week": 4,
+      "refs": [
+        "DOCS/integrasi-ai-ds.md",
+        "ai-service/docs/kontrak_api.md"
+      ],
+      "id": "T-143",
+      "area": "FE",
+      "priority": "P2",
+      "estimate": "M",
+      "status": "done",
+      "title": "Dashboard analitik owner",
+      "description": "GET /api/admin/dashboard/analytics + halaman /admin/analitik: pendapatan & booking per bulan (dengan tabel), kamera terlaris, hari ramai, paket, jarak pemesanan, rasio batal.",
+      "depends_on": [
+        "T-142"
+      ],
+      "acceptance_criteria": [
+        "Hanya owner",
+        "Angka cocok dengan test API"
+      ]
+    },
+    {
+      "epic": "E16",
+      "assignee": null,
+      "week": 4,
+      "refs": [
+        "DOCS/integrasi-ai-ds.md",
+        "ai-service/docs/kontrak_api.md"
+      ],
+      "id": "T-144",
+      "area": "DEVOPS",
+      "priority": "P1",
+      "estimate": "S",
+      "status": "todo",
+      "title": "Deploy ai-service + kunci Gemini, isi AI_SERVICE_URL di backend production",
+      "description": "Lihat DOCS/deploy.md bagian Layanan AI. Set SERVICE_API_KEY di AI dan AI_SERVICE_API_KEY di backend.",
+      "depends_on": [
+        "T-118",
+        "T-141"
+      ],
+      "acceptance_criteria": [
+        "/api/assistant/status -> enabled & ok di URL publik"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,601 @@
+purpose,budget,qty_24h,qty_6h,type_pref,needs_video,beginner_friendly,chosen_model_id,chosen_model_name
+konser,65000,0,1,any,0,1,2,Fujifilm X-A3
+konser,40000,1,0,any,0,1,7,Nikon Coolpix S6400
+acara-sekolah,85000,1,0,any,0,1,4,Canon IXUS 230 HS
+vintage,75000,0,1,any,0,1,1,Canon EOS M10
+konten-vlog,45000,2,1,any,1,1,1,Canon EOS M10
+acara-sekolah,100000,1,0,any,0,1,3,Canon IXUS 125 HS
+acara-sekolah,95000,2,0,digicam,0,0,4,Canon IXUS 230 HS
+konten-vlog,65000,1,0,any,1,0,4,Canon IXUS 230 HS
+acara-sekolah,65000,1,0,any,0,0,7,Nikon Coolpix S6400
+vintage,100000,1,0,mirrorless,0,0,2,Fujifilm X-A3
+wisuda,45000,1,0,any,0,1,7,Nikon Coolpix S6400
+kegiatan-kampus,65000,2,1,any,0,0,1,Canon EOS M10
+kegiatan-kampus,55000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+konser,75000,1,0,mirrorless,0,1,2,Fujifilm X-A3
+foto-instan,35000,1,0,mirrorless,0,0,1,Canon EOS M10
+wisuda,65000,2,0,any,0,1,3,Canon IXUS 125 HS
+konser,70000,1,0,digicam,0,1,7,Nikon Coolpix S6400
+travel,40000,1,1,mirrorless,0,0,2,Fujifilm X-A3
+kegiatan-kampus,45000,0,1,any,0,1,1,Canon EOS M10
+travel,40000,2,0,any,1,1,5,Sony Cyber-shot DSC-W810
+acara-sekolah,55000,1,0,any,0,0,4,Canon IXUS 230 HS
+konser,70000,0,1,any,0,1,2,Fujifilm X-A3
+vintage,80000,0,1,any,0,0,2,Fujifilm X-A3
+konten-vlog,85000,0,1,any,1,0,2,Fujifilm X-A3
+acara-sekolah,35000,0,1,any,0,1,1,Canon EOS M10
+acara-sekolah,75000,0,1,any,0,1,2,Fujifilm X-A3
+acara-sekolah,60000,1,0,any,0,1,3,Canon IXUS 125 HS
+acara-sekolah,70000,1,0,digicam,0,1,5,Sony Cyber-shot DSC-W810
+foto-instan,70000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+wisuda,100000,1,0,any,0,1,2,Fujifilm X-A3
+konser,55000,1,0,mirrorless,0,0,2,Fujifilm X-A3
+vintage,95000,0,1,any,1,1,1,Canon EOS M10
+kegiatan-kampus,40000,0,1,any,0,1,1,Canon EOS M10
+kegiatan-kampus,90000,0,1,any,0,0,1,Canon EOS M10
+foto-instan,110000,1,0,digicam,0,0,5,Sony Cyber-shot DSC-W810
+konten-vlog,80000,1,0,mirrorless,1,0,1,Canon EOS M10
+acara-sekolah,50000,1,0,any,0,1,7,Nikon Coolpix S6400
+kegiatan-kampus,65000,0,2,mirrorless,0,0,2,Fujifilm X-A3
+konser,65000,0,1,mirrorless,0,1,2,Fujifilm X-A3
+konten-vlog,110000,1,0,any,1,0,1,Canon EOS M10
+konten-vlog,45000,1,0,any,1,0,4,Canon IXUS 230 HS
+foto-instan,35000,1,0,any,1,0,5,Sony Cyber-shot DSC-W810
+konten-vlog,40000,1,0,mirrorless,1,1,1,Canon EOS M10
+travel,65000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+konten-vlog,50000,1,0,digicam,1,0,7,Nikon Coolpix S6400
+acara-sekolah,95000,0,1,any,0,0,2,Fujifilm X-A3
+konser,60000,1,0,any,0,1,7,Nikon Coolpix S6400
+kegiatan-kampus,50000,1,0,any,0,0,4,Canon IXUS 230 HS
+konten-vlog,85000,1,0,any,1,1,1,Canon EOS M10
+kegiatan-kampus,75000,1,0,any,0,1,4,Canon IXUS 230 HS
+acara-sekolah,75000,1,0,any,0,1,3,Canon IXUS 125 HS
+foto-instan,85000,0,1,any,0,0,1,Canon EOS M10
+wisuda,100000,1,0,mirrorless,0,0,1,Canon EOS M10
+vintage,45000,1,0,digicam,0,1,3,Canon IXUS 125 HS
+wisuda,50000,1,0,digicam,0,0,7,Nikon Coolpix S6400
+vintage,40000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+konser,70000,0,1,any,0,0,1,Canon EOS M10
+konser,70000,0,1,any,0,1,2,Fujifilm X-A3
+kegiatan-kampus,60000,1,0,digicam,1,1,7,Nikon Coolpix S6400
+vintage,60000,1,0,digicam,0,0,3,Canon IXUS 125 HS
+kegiatan-kampus,70000,2,0,instant,0,0,6,Fujifilm Instax Mini Evo
+wisuda,60000,1,0,mirrorless,0,1,1,Canon EOS M10
+kegiatan-kampus,60000,0,1,any,0,0,1,Canon EOS M10
+acara-sekolah,80000,0,2,any,0,1,2,Fujifilm X-A3
+vintage,45000,2,1,any,0,0,1,Canon EOS M10
+foto-instan,100000,0,1,any,1,0,1,Canon EOS M10
+vintage,40000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+wisuda,150000,1,1,mirrorless,0,0,1,Canon EOS M10
+wisuda,55000,1,0,mirrorless,1,0,2,Fujifilm X-A3
+wisuda,65000,2,0,any,0,1,5,Sony Cyber-shot DSC-W810
+acara-sekolah,70000,1,0,any,0,1,7,Nikon Coolpix S6400
+vintage,145000,2,0,digicam,0,1,5,Sony Cyber-shot DSC-W810
+travel,65000,1,0,any,0,0,7,Nikon Coolpix S6400
+konser,35000,1,0,any,0,1,7,Nikon Coolpix S6400
+foto-instan,80000,1,0,any,0,1,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,45000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+travel,50000,0,1,mirrorless,0,0,2,Fujifilm X-A3
+acara-sekolah,70000,1,0,any,0,1,3,Canon IXUS 125 HS
+vintage,55000,1,0,digicam,0,1,4,Canon IXUS 230 HS
+vintage,65000,1,0,any,0,1,3,Canon IXUS 125 HS
+travel,75000,0,1,any,0,1,1,Canon EOS M10
+wisuda,55000,1,0,mirrorless,0,0,2,Fujifilm X-A3
+vintage,60000,1,1,mirrorless,0,1,2,Fujifilm X-A3
+kegiatan-kampus,85000,0,1,any,0,0,1,Canon EOS M10
+foto-instan,60000,1,0,any,0,1,6,Fujifilm Instax Mini Evo
+vintage,50000,0,1,any,0,1,2,Fujifilm X-A3
+wisuda,90000,1,0,digicam,0,0,4,Canon IXUS 230 HS
+vintage,40000,0,1,any,0,1,2,Fujifilm X-A3
+wisuda,85000,1,0,digicam,0,1,4,Canon IXUS 230 HS
+konser,75000,1,0,any,0,0,4,Canon IXUS 230 HS
+travel,45000,0,1,any,0,1,1,Canon EOS M10
+vintage,55000,1,0,mirrorless,0,0,2,Fujifilm X-A3
+acara-sekolah,75000,1,0,any,0,0,3,Canon IXUS 125 HS
+kegiatan-kampus,55000,1,0,any,0,0,7,Nikon Coolpix S6400
+konser,70000,1,0,any,0,0,4,Canon IXUS 230 HS
+kegiatan-kampus,55000,0,2,any,0,1,1,Canon EOS M10
+kegiatan-kampus,85000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+wisuda,80000,1,0,any,0,0,7,Nikon Coolpix S6400
+acara-sekolah,90000,1,0,mirrorless,0,1,1,Canon EOS M10
+kegiatan-kampus,50000,0,1,any,1,0,1,Canon EOS M10
+kegiatan-kampus,55000,1,0,any,0,0,7,Nikon Coolpix S6400
+acara-sekolah,80000,0,1,any,0,0,2,Fujifilm X-A3
+acara-sekolah,90000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+wisuda,40000,1,0,digicam,0,1,7,Nikon Coolpix S6400
+vintage,110000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,40000,0,2,mirrorless,0,0,2,Fujifilm X-A3
+konten-vlog,60000,1,0,digicam,1,1,4,Canon IXUS 230 HS
+wisuda,75000,1,0,mirrorless,0,0,1,Canon EOS M10
+konten-vlog,75000,0,1,mirrorless,1,0,1,Canon EOS M10
+konser,50000,1,0,digicam,0,0,4,Canon IXUS 230 HS
+konten-vlog,40000,2,0,mirrorless,1,0,1,Canon EOS M10
+kegiatan-kampus,55000,0,1,any,1,0,1,Canon EOS M10
+konten-vlog,55000,1,1,any,1,1,2,Fujifilm X-A3
+konser,50000,0,1,any,1,1,1,Canon EOS M10
+acara-sekolah,65000,1,0,digicam,0,1,5,Sony Cyber-shot DSC-W810
+acara-sekolah,85000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+acara-sekolah,100000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+konten-vlog,35000,0,2,any,1,0,1,Canon EOS M10
+acara-sekolah,70000,1,0,any,0,1,7,Nikon Coolpix S6400
+kegiatan-kampus,60000,1,0,any,0,1,3,Canon IXUS 125 HS
+konser,50000,1,0,any,0,0,7,Nikon Coolpix S6400
+wisuda,40000,1,0,digicam,1,1,5,Sony Cyber-shot DSC-W810
+wisuda,55000,0,1,any,1,1,2,Fujifilm X-A3
+kegiatan-kampus,45000,1,0,any,0,0,3,Canon IXUS 125 HS
+konten-vlog,70000,1,0,any,1,1,3,Canon IXUS 125 HS
+vintage,65000,0,1,any,0,0,2,Fujifilm X-A3
+kegiatan-kampus,65000,0,1,any,0,0,2,Fujifilm X-A3
+wisuda,45000,0,1,any,0,1,1,Canon EOS M10
+acara-sekolah,45000,0,2,any,0,0,2,Fujifilm X-A3
+konser,65000,1,0,digicam,0,0,7,Nikon Coolpix S6400
+konten-vlog,50000,1,0,digicam,1,0,7,Nikon Coolpix S6400
+kegiatan-kampus,105000,0,1,any,0,1,2,Fujifilm X-A3
+acara-sekolah,50000,1,0,digicam,0,1,3,Canon IXUS 125 HS
+acara-sekolah,50000,0,1,any,0,0,1,Canon EOS M10
+wisuda,95000,0,1,mirrorless,0,0,2,Fujifilm X-A3
+wisuda,60000,1,0,mirrorless,0,1,2,Fujifilm X-A3
+acara-sekolah,50000,0,1,any,0,1,1,Canon EOS M10
+kegiatan-kampus,75000,1,1,any,0,1,1,Canon EOS M10
+vintage,75000,1,0,digicam,1,1,4,Canon IXUS 230 HS
+vintage,50000,1,0,any,0,0,3,Canon IXUS 125 HS
+kegiatan-kampus,110000,1,0,any,0,0,1,Canon EOS M10
+acara-sekolah,35000,1,0,digicam,0,0,5,Sony Cyber-shot DSC-W810
+acara-sekolah,75000,0,1,any,0,0,2,Fujifilm X-A3
+vintage,105000,0,1,mirrorless,0,1,2,Fujifilm X-A3
+konser,45000,1,0,mirrorless,0,0,1,Canon EOS M10
+acara-sekolah,75000,1,0,any,0,1,6,Fujifilm Instax Mini Evo
+wisuda,80000,0,1,any,0,0,2,Fujifilm X-A3
+wisuda,90000,1,0,mirrorless,0,1,1,Canon EOS M10
+travel,65000,1,0,any,0,1,4,Canon IXUS 230 HS
+foto-instan,65000,2,1,any,0,1,2,Fujifilm X-A3
+acara-sekolah,35000,1,0,digicam,0,1,5,Sony Cyber-shot DSC-W810
+acara-sekolah,55000,2,1,any,0,1,2,Fujifilm X-A3
+acara-sekolah,45000,1,0,any,0,0,7,Nikon Coolpix S6400
+acara-sekolah,45000,0,1,any,0,0,1,Canon EOS M10
+konten-vlog,100000,1,0,any,1,0,1,Canon EOS M10
+acara-sekolah,60000,2,1,any,0,0,2,Fujifilm X-A3
+kegiatan-kampus,55000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+vintage,85000,0,1,any,0,0,2,Fujifilm X-A3
+foto-instan,60000,0,1,any,0,0,1,Canon EOS M10
+foto-instan,35000,2,1,any,0,0,2,Fujifilm X-A3
+acara-sekolah,40000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+foto-instan,55000,1,0,mirrorless,0,1,1,Canon EOS M10
+vintage,70000,1,0,mirrorless,0,0,1,Canon EOS M10
+wisuda,65000,1,0,any,0,1,6,Fujifilm Instax Mini Evo
+vintage,65000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+wisuda,75000,0,1,any,0,0,1,Canon EOS M10
+kegiatan-kampus,45000,1,0,mirrorless,0,1,1,Canon EOS M10
+kegiatan-kampus,40000,1,0,digicam,1,1,5,Sony Cyber-shot DSC-W810
+wisuda,95000,1,0,any,0,0,7,Nikon Coolpix S6400
+kegiatan-kampus,40000,0,1,any,0,0,2,Fujifilm X-A3
+acara-sekolah,45000,1,0,any,0,0,7,Nikon Coolpix S6400
+wisuda,65000,1,0,any,0,1,7,Nikon Coolpix S6400
+foto-instan,70000,0,1,any,0,0,2,Fujifilm X-A3
+konser,65000,0,1,any,0,0,1,Canon EOS M10
+wisuda,105000,1,0,any,1,1,2,Fujifilm X-A3
+acara-sekolah,55000,2,0,any,0,0,5,Sony Cyber-shot DSC-W810
+wisuda,40000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+wisuda,105000,0,1,any,1,1,2,Fujifilm X-A3
+vintage,85000,1,0,digicam,0,1,3,Canon IXUS 125 HS
+foto-instan,80000,1,1,any,0,0,2,Fujifilm X-A3
+foto-instan,45000,0,1,any,0,0,2,Fujifilm X-A3
+acara-sekolah,40000,1,0,digicam,0,1,5,Sony Cyber-shot DSC-W810
+wisuda,55000,0,1,any,0,0,1,Canon EOS M10
+kegiatan-kampus,65000,0,1,any,0,1,1,Canon EOS M10
+konser,45000,0,1,any,0,1,2,Fujifilm X-A3
+wisuda,35000,1,0,mirrorless,0,1,2,Fujifilm X-A3
+vintage,45000,0,2,any,0,0,1,Canon EOS M10
+acara-sekolah,35000,1,0,digicam,0,0,5,Sony Cyber-shot DSC-W810
+foto-instan,35000,1,0,any,0,0,6,Fujifilm Instax Mini Evo
+konten-vlog,95000,1,1,any,1,0,1,Canon EOS M10
+wisuda,45000,2,1,any,1,1,2,Fujifilm X-A3
+konser,65000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,45000,1,0,mirrorless,0,0,1,Canon EOS M10
+konten-vlog,40000,0,1,any,1,0,1,Canon EOS M10
+konser,50000,1,0,mirrorless,0,1,1,Canon EOS M10
+konten-vlog,90000,1,0,any,1,0,2,Fujifilm X-A3
+wisuda,50000,0,1,mirrorless,0,0,2,Fujifilm X-A3
+konser,35000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+wisuda,50000,1,0,digicam,0,0,3,Canon IXUS 125 HS
+vintage,45000,0,1,mirrorless,0,0,1,Canon EOS M10
+wisuda,50000,1,0,mirrorless,0,1,1,Canon EOS M10
+wisuda,50000,1,0,any,0,0,7,Nikon Coolpix S6400
+konser,115000,1,0,any,0,1,4,Canon IXUS 230 HS
+kegiatan-kampus,35000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+konser,45000,1,1,any,0,0,2,Fujifilm X-A3
+vintage,35000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+travel,55000,1,0,any,0,0,7,Nikon Coolpix S6400
+wisuda,130000,1,0,mirrorless,0,1,2,Fujifilm X-A3
+vintage,50000,1,0,mirrorless,0,0,1,Canon EOS M10
+travel,65000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+konten-vlog,45000,1,0,any,1,1,3,Canon IXUS 125 HS
+wisuda,75000,1,0,any,1,0,3,Canon IXUS 125 HS
+travel,55000,1,0,any,0,0,3,Canon IXUS 125 HS
+kegiatan-kampus,75000,1,0,any,0,0,4,Canon IXUS 230 HS
+kegiatan-kampus,75000,0,1,any,0,1,2,Fujifilm X-A3
+kegiatan-kampus,100000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+wisuda,65000,0,1,any,0,1,2,Fujifilm X-A3
+konten-vlog,55000,1,0,digicam,1,0,4,Canon IXUS 230 HS
+vintage,60000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+konten-vlog,40000,1,0,digicam,1,1,3,Canon IXUS 125 HS
+wisuda,50000,1,0,any,0,1,6,Fujifilm Instax Mini Evo
+wisuda,80000,0,1,mirrorless,0,1,1,Canon EOS M10
+wisuda,70000,1,0,any,1,0,7,Nikon Coolpix S6400
+konser,55000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+wisuda,60000,1,0,any,1,0,3,Canon IXUS 125 HS
+foto-instan,80000,1,0,any,1,1,5,Sony Cyber-shot DSC-W810
+kegiatan-kampus,85000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,50000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+acara-sekolah,70000,0,1,mirrorless,0,1,2,Fujifilm X-A3
+acara-sekolah,50000,0,1,any,0,1,1,Canon EOS M10
+acara-sekolah,75000,1,0,any,0,1,4,Canon IXUS 230 HS
+wisuda,75000,0,1,mirrorless,0,0,1,Canon EOS M10
+acara-sekolah,60000,0,2,any,1,0,2,Fujifilm X-A3
+vintage,55000,1,0,any,0,0,4,Canon IXUS 230 HS
+vintage,60000,1,0,mirrorless,0,0,2,Fujifilm X-A3
+vintage,80000,1,0,mirrorless,0,0,2,Fujifilm X-A3
+wisuda,65000,1,0,any,1,0,3,Canon IXUS 125 HS
+acara-sekolah,80000,1,0,any,0,0,6,Fujifilm Instax Mini Evo
+konser,95000,0,1,mirrorless,1,1,1,Canon EOS M10
+kegiatan-kampus,45000,1,0,any,0,0,7,Nikon Coolpix S6400
+wisuda,65000,0,2,any,0,0,2,Fujifilm X-A3
+acara-sekolah,80000,1,1,any,0,0,1,Canon EOS M10
+konser,75000,2,0,instant,0,1,6,Fujifilm Instax Mini Evo
+travel,90000,0,1,any,0,1,1,Canon EOS M10
+wisuda,55000,0,1,mirrorless,0,1,1,Canon EOS M10
+kegiatan-kampus,110000,1,0,any,0,0,6,Fujifilm Instax Mini Evo
+wisuda,55000,1,0,mirrorless,0,1,1,Canon EOS M10
+travel,100000,0,1,any,0,1,2,Fujifilm X-A3
+kegiatan-kampus,70000,0,1,any,0,1,2,Fujifilm X-A3
+acara-sekolah,55000,1,0,any,0,1,7,Nikon Coolpix S6400
+foto-instan,70000,1,0,digicam,0,0,5,Sony Cyber-shot DSC-W810
+wisuda,60000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,50000,0,1,any,0,1,1,Canon EOS M10
+vintage,55000,0,1,any,0,0,2,Fujifilm X-A3
+vintage,110000,0,1,any,0,0,1,Canon EOS M10
+travel,65000,0,1,mirrorless,1,0,1,Canon EOS M10
+vintage,55000,1,0,any,0,1,5,Sony Cyber-shot DSC-W810
+wisuda,100000,1,0,any,0,0,2,Fujifilm X-A3
+wisuda,75000,1,0,digicam,0,1,4,Canon IXUS 230 HS
+kegiatan-kampus,35000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,35000,1,0,digicam,0,1,3,Canon IXUS 125 HS
+kegiatan-kampus,35000,2,0,instant,0,1,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,75000,0,1,any,0,1,2,Fujifilm X-A3
+acara-sekolah,55000,0,1,any,0,1,2,Fujifilm X-A3
+wisuda,35000,0,1,mirrorless,0,0,2,Fujifilm X-A3
+vintage,45000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,80000,0,1,any,0,0,2,Fujifilm X-A3
+foto-instan,120000,0,1,any,0,1,1,Canon EOS M10
+acara-sekolah,35000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+vintage,60000,1,0,any,0,0,4,Canon IXUS 230 HS
+vintage,55000,1,0,any,0,1,3,Canon IXUS 125 HS
+foto-instan,55000,0,1,any,0,0,1,Canon EOS M10
+wisuda,55000,1,0,any,0,0,7,Nikon Coolpix S6400
+acara-sekolah,85000,0,1,mirrorless,1,1,1,Canon EOS M10
+wisuda,60000,1,0,any,0,0,6,Fujifilm Instax Mini Evo
+travel,40000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+konser,95000,1,0,any,1,0,7,Nikon Coolpix S6400
+vintage,70000,0,2,mirrorless,1,0,2,Fujifilm X-A3
+acara-sekolah,70000,0,1,any,1,1,1,Canon EOS M10
+vintage,85000,1,0,any,0,1,5,Sony Cyber-shot DSC-W810
+konten-vlog,40000,1,0,digicam,1,0,5,Sony Cyber-shot DSC-W810
+travel,40000,0,1,any,0,1,1,Canon EOS M10
+konten-vlog,35000,0,1,any,1,0,1,Canon EOS M10
+vintage,110000,0,1,any,0,0,2,Fujifilm X-A3
+travel,55000,1,0,digicam,0,0,7,Nikon Coolpix S6400
+wisuda,55000,0,1,any,0,0,2,Fujifilm X-A3
+konser,70000,0,1,any,0,0,2,Fujifilm X-A3
+konser,75000,1,0,any,0,1,3,Canon IXUS 125 HS
+wisuda,35000,1,0,any,0,1,4,Canon IXUS 230 HS
+wisuda,75000,0,1,mirrorless,0,0,2,Fujifilm X-A3
+wisuda,80000,1,0,digicam,0,0,3,Canon IXUS 125 HS
+wisuda,50000,2,1,mirrorless,0,0,1,Canon EOS M10
+foto-instan,100000,0,1,mirrorless,0,0,2,Fujifilm X-A3
+konser,40000,1,0,any,0,0,4,Canon IXUS 230 HS
+travel,55000,1,0,mirrorless,0,0,1,Canon EOS M10
+vintage,70000,1,0,any,0,1,4,Canon IXUS 230 HS
+vintage,70000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+konten-vlog,90000,0,1,mirrorless,1,1,1,Canon EOS M10
+kegiatan-kampus,40000,1,0,any,0,0,3,Canon IXUS 125 HS
+wisuda,60000,1,0,digicam,0,1,7,Nikon Coolpix S6400
+wisuda,115000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+konser,40000,0,1,any,0,0,1,Canon EOS M10
+konser,55000,0,2,any,0,1,1,Canon EOS M10
+foto-instan,45000,1,0,digicam,0,1,3,Canon IXUS 125 HS
+acara-sekolah,65000,1,0,digicam,0,1,7,Nikon Coolpix S6400
+wisuda,110000,0,1,any,0,0,2,Fujifilm X-A3
+acara-sekolah,90000,1,0,any,0,1,7,Nikon Coolpix S6400
+wisuda,85000,1,0,any,0,1,2,Fujifilm X-A3
+vintage,115000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+vintage,50000,1,0,digicam,1,1,3,Canon IXUS 125 HS
+konser,65000,1,0,any,1,0,7,Nikon Coolpix S6400
+vintage,50000,1,0,any,0,1,3,Canon IXUS 125 HS
+travel,50000,1,0,any,0,0,7,Nikon Coolpix S6400
+travel,40000,0,2,any,0,0,2,Fujifilm X-A3
+travel,65000,1,0,mirrorless,0,0,2,Fujifilm X-A3
+vintage,45000,2,0,digicam,0,0,5,Sony Cyber-shot DSC-W810
+vintage,55000,1,0,any,0,1,5,Sony Cyber-shot DSC-W810
+kegiatan-kampus,50000,1,0,any,0,1,7,Nikon Coolpix S6400
+kegiatan-kampus,120000,1,0,any,0,1,7,Nikon Coolpix S6400
+kegiatan-kampus,65000,1,0,any,1,0,7,Nikon Coolpix S6400
+konser,95000,1,0,any,0,1,7,Nikon Coolpix S6400
+wisuda,60000,1,0,mirrorless,0,0,1,Canon EOS M10
+konser,55000,1,0,any,0,0,4,Canon IXUS 230 HS
+travel,70000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+konser,65000,1,0,mirrorless,0,1,2,Fujifilm X-A3
+konten-vlog,110000,1,0,mirrorless,1,0,1,Canon EOS M10
+kegiatan-kampus,140000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+wisuda,95000,0,1,any,0,0,2,Fujifilm X-A3
+kegiatan-kampus,70000,1,1,any,0,1,2,Fujifilm X-A3
+vintage,70000,0,1,any,0,1,2,Fujifilm X-A3
+wisuda,50000,1,0,mirrorless,0,0,1,Canon EOS M10
+wisuda,35000,0,2,any,0,1,1,Canon EOS M10
+vintage,65000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+kegiatan-kampus,50000,0,1,any,0,0,2,Fujifilm X-A3
+wisuda,70000,0,1,any,0,1,1,Canon EOS M10
+wisuda,105000,0,1,any,0,1,1,Canon EOS M10
+foto-instan,60000,1,0,any,0,1,6,Fujifilm Instax Mini Evo
+travel,85000,0,1,mirrorless,0,1,1,Canon EOS M10
+konser,50000,1,0,digicam,0,1,7,Nikon Coolpix S6400
+konser,60000,1,0,any,0,1,7,Nikon Coolpix S6400
+kegiatan-kampus,50000,1,0,mirrorless,0,1,2,Fujifilm X-A3
+acara-sekolah,45000,0,1,mirrorless,0,1,1,Canon EOS M10
+konten-vlog,45000,1,0,mirrorless,1,1,1,Canon EOS M10
+acara-sekolah,75000,1,0,digicam,0,1,7,Nikon Coolpix S6400
+wisuda,70000,0,1,any,0,0,2,Fujifilm X-A3
+vintage,55000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+acara-sekolah,80000,1,0,mirrorless,0,1,1,Canon EOS M10
+konser,95000,0,1,any,1,1,2,Fujifilm X-A3
+konten-vlog,45000,0,1,mirrorless,1,0,1,Canon EOS M10
+kegiatan-kampus,35000,1,0,any,1,0,7,Nikon Coolpix S6400
+konser,45000,2,0,digicam,0,0,7,Nikon Coolpix S6400
+acara-sekolah,50000,1,0,mirrorless,0,1,1,Canon EOS M10
+foto-instan,60000,1,0,any,0,0,6,Fujifilm Instax Mini Evo
+vintage,50000,1,0,digicam,0,0,3,Canon IXUS 125 HS
+vintage,40000,0,1,any,1,0,2,Fujifilm X-A3
+kegiatan-kampus,55000,1,1,any,0,1,2,Fujifilm X-A3
+wisuda,45000,1,0,mirrorless,0,0,1,Canon EOS M10
+vintage,70000,1,0,any,0,1,3,Canon IXUS 125 HS
+travel,50000,1,0,any,0,0,7,Nikon Coolpix S6400
+acara-sekolah,60000,1,0,digicam,1,0,5,Sony Cyber-shot DSC-W810
+konser,55000,0,1,any,0,1,1,Canon EOS M10
+wisuda,55000,1,0,any,1,1,4,Canon IXUS 230 HS
+konser,80000,1,0,mirrorless,0,1,1,Canon EOS M10
+travel,55000,0,1,any,0,1,1,Canon EOS M10
+konser,50000,1,0,digicam,0,1,7,Nikon Coolpix S6400
+wisuda,70000,1,0,digicam,0,1,7,Nikon Coolpix S6400
+vintage,55000,1,0,digicam,0,1,5,Sony Cyber-shot DSC-W810
+foto-instan,65000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,65000,1,0,digicam,0,1,5,Sony Cyber-shot DSC-W810
+acara-sekolah,80000,1,0,digicam,0,0,5,Sony Cyber-shot DSC-W810
+kegiatan-kampus,40000,0,1,any,0,1,1,Canon EOS M10
+vintage,70000,1,0,digicam,0,0,4,Canon IXUS 230 HS
+vintage,35000,1,0,any,0,1,5,Sony Cyber-shot DSC-W810
+konser,40000,0,1,any,0,0,1,Canon EOS M10
+konser,40000,1,0,any,1,1,7,Nikon Coolpix S6400
+wisuda,35000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,50000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,50000,1,0,any,0,1,3,Canon IXUS 125 HS
+vintage,40000,0,1,any,0,1,2,Fujifilm X-A3
+konser,85000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+acara-sekolah,70000,1,0,any,1,0,7,Nikon Coolpix S6400
+kegiatan-kampus,110000,1,0,any,0,0,3,Canon IXUS 125 HS
+acara-sekolah,105000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+foto-instan,45000,1,0,any,1,1,3,Canon IXUS 125 HS
+foto-instan,85000,1,0,any,0,0,6,Fujifilm Instax Mini Evo
+vintage,95000,1,0,any,0,0,4,Canon IXUS 230 HS
+kegiatan-kampus,55000,0,2,any,0,1,2,Fujifilm X-A3
+travel,45000,0,1,any,0,1,2,Fujifilm X-A3
+wisuda,90000,1,0,any,0,0,2,Fujifilm X-A3
+konten-vlog,60000,1,0,any,1,1,7,Nikon Coolpix S6400
+konser,65000,1,0,any,0,0,3,Canon IXUS 125 HS
+kegiatan-kampus,65000,0,1,mirrorless,0,0,1,Canon EOS M10
+acara-sekolah,95000,1,0,any,0,1,2,Fujifilm X-A3
+konser,70000,1,0,any,0,0,7,Nikon Coolpix S6400
+konten-vlog,65000,1,0,any,1,0,3,Canon IXUS 125 HS
+konten-vlog,55000,1,0,mirrorless,1,1,2,Fujifilm X-A3
+foto-instan,60000,1,0,mirrorless,0,0,1,Canon EOS M10
+wisuda,65000,1,0,digicam,0,0,7,Nikon Coolpix S6400
+wisuda,65000,0,1,any,0,1,1,Canon EOS M10
+travel,80000,0,1,mirrorless,0,1,2,Fujifilm X-A3
+acara-sekolah,35000,0,1,any,0,1,1,Canon EOS M10
+wisuda,60000,1,0,digicam,0,0,4,Canon IXUS 230 HS
+foto-instan,55000,1,0,digicam,0,0,4,Canon IXUS 230 HS
+wisuda,40000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,50000,1,0,any,0,0,4,Canon IXUS 230 HS
+kegiatan-kampus,150000,1,0,any,0,1,7,Nikon Coolpix S6400
+vintage,95000,1,0,digicam,1,0,4,Canon IXUS 230 HS
+wisuda,85000,1,0,any,0,1,2,Fujifilm X-A3
+kegiatan-kampus,80000,1,0,any,0,1,3,Canon IXUS 125 HS
+wisuda,55000,1,0,any,0,0,6,Fujifilm Instax Mini Evo
+acara-sekolah,60000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+wisuda,55000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+travel,65000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+travel,75000,0,1,any,1,0,2,Fujifilm X-A3
+wisuda,85000,0,2,mirrorless,0,1,2,Fujifilm X-A3
+vintage,50000,1,0,digicam,1,0,3,Canon IXUS 125 HS
+konser,55000,1,0,digicam,0,0,7,Nikon Coolpix S6400
+foto-instan,65000,1,0,any,0,1,6,Fujifilm Instax Mini Evo
+wisuda,75000,1,0,any,0,0,6,Fujifilm Instax Mini Evo
+travel,70000,1,0,any,1,0,4,Canon IXUS 230 HS
+wisuda,55000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+travel,60000,1,0,any,0,1,7,Nikon Coolpix S6400
+kegiatan-kampus,70000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,65000,1,0,any,0,1,3,Canon IXUS 125 HS
+kegiatan-kampus,45000,1,0,digicam,1,0,4,Canon IXUS 230 HS
+konten-vlog,55000,0,1,any,1,0,1,Canon EOS M10
+konten-vlog,35000,1,0,any,1,1,4,Canon IXUS 230 HS
+wisuda,60000,0,1,any,0,1,2,Fujifilm X-A3
+kegiatan-kampus,80000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+konten-vlog,45000,1,0,any,1,1,4,Canon IXUS 230 HS
+travel,55000,1,0,mirrorless,1,0,2,Fujifilm X-A3
+foto-instan,65000,0,2,mirrorless,0,0,1,Canon EOS M10
+vintage,40000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+wisuda,55000,1,0,any,0,1,6,Fujifilm Instax Mini Evo
+travel,70000,2,0,mirrorless,0,0,2,Fujifilm X-A3
+vintage,70000,1,0,any,0,0,3,Canon IXUS 125 HS
+konten-vlog,55000,0,1,any,1,1,2,Fujifilm X-A3
+travel,65000,1,0,mirrorless,1,0,1,Canon EOS M10
+acara-sekolah,65000,2,1,mirrorless,0,0,2,Fujifilm X-A3
+konser,85000,1,0,any,0,1,7,Nikon Coolpix S6400
+konten-vlog,50000,1,0,mirrorless,1,0,1,Canon EOS M10
+wisuda,45000,1,0,mirrorless,0,0,2,Fujifilm X-A3
+wisuda,105000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+acara-sekolah,60000,1,1,any,0,1,1,Canon EOS M10
+wisuda,70000,0,1,any,0,0,1,Canon EOS M10
+acara-sekolah,125000,1,0,any,1,1,1,Canon EOS M10
+wisuda,95000,1,0,any,1,0,2,Fujifilm X-A3
+acara-sekolah,35000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+konten-vlog,50000,1,0,any,1,0,3,Canon IXUS 125 HS
+wisuda,45000,1,0,mirrorless,0,1,1,Canon EOS M10
+acara-sekolah,50000,1,0,mirrorless,1,0,1,Canon EOS M10
+kegiatan-kampus,50000,0,1,any,0,0,1,Canon EOS M10
+wisuda,85000,2,0,any,1,0,3,Canon IXUS 125 HS
+vintage,80000,1,0,digicam,0,0,3,Canon IXUS 125 HS
+vintage,45000,1,0,any,0,0,4,Canon IXUS 230 HS
+travel,35000,0,1,any,0,1,2,Fujifilm X-A3
+acara-sekolah,70000,1,0,digicam,0,1,5,Sony Cyber-shot DSC-W810
+vintage,55000,1,0,any,0,0,6,Fujifilm Instax Mini Evo
+vintage,55000,1,0,mirrorless,0,1,2,Fujifilm X-A3
+wisuda,70000,2,0,digicam,1,0,5,Sony Cyber-shot DSC-W810
+wisuda,50000,1,0,any,0,0,7,Nikon Coolpix S6400
+vintage,40000,0,1,any,1,1,2,Fujifilm X-A3
+acara-sekolah,55000,0,1,any,1,0,1,Canon EOS M10
+acara-sekolah,70000,1,0,mirrorless,0,0,1,Canon EOS M10
+acara-sekolah,45000,1,0,any,0,1,7,Nikon Coolpix S6400
+vintage,85000,0,1,any,1,0,2,Fujifilm X-A3
+acara-sekolah,35000,1,0,any,1,1,5,Sony Cyber-shot DSC-W810
+foto-instan,110000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+foto-instan,35000,2,1,any,0,0,1,Canon EOS M10
+konser,50000,1,0,mirrorless,0,1,1,Canon EOS M10
+kegiatan-kampus,125000,0,1,any,0,1,1,Canon EOS M10
+kegiatan-kampus,45000,1,0,any,0,1,7,Nikon Coolpix S6400
+vintage,80000,1,0,mirrorless,0,1,2,Fujifilm X-A3
+wisuda,60000,2,1,any,1,0,1,Canon EOS M10
+kegiatan-kampus,95000,0,1,mirrorless,0,0,1,Canon EOS M10
+konser,60000,0,1,any,0,1,1,Canon EOS M10
+konten-vlog,50000,1,0,any,1,0,3,Canon IXUS 125 HS
+kegiatan-kampus,80000,0,1,any,1,0,1,Canon EOS M10
+wisuda,50000,1,1,any,0,0,2,Fujifilm X-A3
+travel,90000,0,1,any,0,0,1,Canon EOS M10
+travel,70000,1,0,any,1,0,4,Canon IXUS 230 HS
+acara-sekolah,90000,1,0,digicam,0,0,5,Sony Cyber-shot DSC-W810
+wisuda,40000,1,0,any,0,0,4,Canon IXUS 230 HS
+vintage,45000,0,1,any,0,1,1,Canon EOS M10
+wisuda,60000,0,1,any,0,0,2,Fujifilm X-A3
+acara-sekolah,120000,2,0,digicam,0,1,7,Nikon Coolpix S6400
+foto-instan,55000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+vintage,85000,1,0,any,0,0,3,Canon IXUS 125 HS
+wisuda,65000,1,0,mirrorless,0,0,2,Fujifilm X-A3
+acara-sekolah,55000,1,0,any,0,0,7,Nikon Coolpix S6400
+kegiatan-kampus,65000,2,0,any,0,0,5,Sony Cyber-shot DSC-W810
+travel,40000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+kegiatan-kampus,60000,1,0,digicam,0,0,3,Canon IXUS 125 HS
+kegiatan-kampus,60000,1,0,any,1,0,4,Canon IXUS 230 HS
+wisuda,35000,0,1,any,0,1,2,Fujifilm X-A3
+konten-vlog,75000,1,0,mirrorless,1,0,1,Canon EOS M10
+konser,40000,2,1,mirrorless,1,1,2,Fujifilm X-A3
+vintage,40000,0,1,mirrorless,0,1,2,Fujifilm X-A3
+travel,65000,1,1,mirrorless,0,0,2,Fujifilm X-A3
+konten-vlog,50000,1,0,any,1,0,4,Canon IXUS 230 HS
+acara-sekolah,55000,1,0,any,0,1,3,Canon IXUS 125 HS
+travel,55000,1,0,any,0,0,7,Nikon Coolpix S6400
+acara-sekolah,100000,0,1,any,0,0,2,Fujifilm X-A3
+travel,55000,0,1,any,0,0,2,Fujifilm X-A3
+travel,40000,1,0,mirrorless,0,0,2,Fujifilm X-A3
+kegiatan-kampus,35000,1,0,mirrorless,0,0,1,Canon EOS M10
+wisuda,45000,1,0,mirrorless,0,0,2,Fujifilm X-A3
+acara-sekolah,75000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+wisuda,95000,2,1,any,0,0,2,Fujifilm X-A3
+vintage,40000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+acara-sekolah,65000,1,0,any,0,1,5,Sony Cyber-shot DSC-W810
+travel,35000,1,0,any,0,0,4,Canon IXUS 230 HS
+konten-vlog,60000,1,0,any,1,0,3,Canon IXUS 125 HS
+acara-sekolah,115000,1,0,mirrorless,0,1,2,Fujifilm X-A3
+kegiatan-kampus,50000,1,1,any,0,0,2,Fujifilm X-A3
+vintage,80000,0,1,any,0,1,2,Fujifilm X-A3
+wisuda,45000,1,0,any,0,0,4,Canon IXUS 230 HS
+kegiatan-kampus,75000,1,0,any,0,1,7,Nikon Coolpix S6400
+vintage,75000,2,1,any,0,0,2,Fujifilm X-A3
+kegiatan-kampus,70000,1,0,any,0,0,7,Nikon Coolpix S6400
+konten-vlog,50000,1,0,any,1,1,3,Canon IXUS 125 HS
+wisuda,45000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+konser,35000,0,1,any,0,1,2,Fujifilm X-A3
+kegiatan-kampus,55000,0,1,any,0,0,2,Fujifilm X-A3
+kegiatan-kampus,85000,1,0,any,0,1,4,Canon IXUS 230 HS
+kegiatan-kampus,40000,0,1,mirrorless,0,0,1,Canon EOS M10
+acara-sekolah,75000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+vintage,50000,1,0,any,0,0,4,Canon IXUS 230 HS
+vintage,40000,0,1,mirrorless,0,0,2,Fujifilm X-A3
+konser,40000,1,0,digicam,1,0,7,Nikon Coolpix S6400
+konser,65000,0,1,any,0,0,2,Fujifilm X-A3
+wisuda,75000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+konten-vlog,65000,0,1,any,1,0,2,Fujifilm X-A3
+kegiatan-kampus,65000,1,0,any,0,1,4,Canon IXUS 230 HS
+kegiatan-kampus,70000,0,1,mirrorless,1,0,2,Fujifilm X-A3
+travel,50000,1,0,digicam,1,1,4,Canon IXUS 230 HS
+travel,65000,0,1,any,0,1,1,Canon EOS M10
+travel,65000,2,0,any,0,0,4,Canon IXUS 230 HS
+kegiatan-kampus,145000,2,1,any,0,0,2,Fujifilm X-A3
+travel,55000,0,1,any,0,0,1,Canon EOS M10
+wisuda,75000,1,0,any,0,1,4,Canon IXUS 230 HS
+foto-instan,40000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,80000,1,0,any,0,1,4,Canon IXUS 230 HS
+wisuda,75000,1,0,digicam,0,0,7,Nikon Coolpix S6400
+wisuda,40000,0,2,mirrorless,0,0,1,Canon EOS M10
+kegiatan-kampus,65000,0,1,any,0,0,2,Fujifilm X-A3
+konser,105000,0,1,any,0,1,2,Fujifilm X-A3
+wisuda,35000,1,0,any,0,1,4,Canon IXUS 230 HS
+kegiatan-kampus,70000,1,0,any,0,1,3,Canon IXUS 125 HS
+wisuda,35000,1,0,instant,0,1,6,Fujifilm Instax Mini Evo
+kegiatan-kampus,35000,1,0,mirrorless,0,0,2,Fujifilm X-A3
+foto-instan,50000,1,0,digicam,0,1,4,Canon IXUS 230 HS
+konten-vlog,40000,1,0,any,1,0,4,Canon IXUS 230 HS
+kegiatan-kampus,130000,1,0,digicam,0,0,3,Canon IXUS 125 HS
+acara-sekolah,40000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+travel,45000,1,0,mirrorless,0,1,1,Canon EOS M10
+konten-vlog,85000,1,0,any,1,1,1,Canon EOS M10
+kegiatan-kampus,40000,0,1,any,0,1,2,Fujifilm X-A3
+kegiatan-kampus,55000,1,0,mirrorless,0,0,1,Canon EOS M10
+kegiatan-kampus,40000,1,0,mirrorless,1,0,1,Canon EOS M10
+acara-sekolah,55000,0,2,any,0,1,2,Fujifilm X-A3
+wisuda,45000,0,2,any,0,0,2,Fujifilm X-A3
+wisuda,60000,0,1,any,0,0,2,Fujifilm X-A3
+konten-vlog,55000,1,0,any,1,0,4,Canon IXUS 230 HS
+travel,55000,1,0,digicam,1,0,3,Canon IXUS 125 HS
+kegiatan-kampus,100000,0,1,any,0,0,1,Canon EOS M10
+vintage,65000,0,1,any,0,1,2,Fujifilm X-A3
+kegiatan-kampus,60000,0,1,any,0,0,1,Canon EOS M10
+foto-instan,35000,0,1,any,0,1,2,Fujifilm X-A3
+vintage,45000,1,0,digicam,0,0,4,Canon IXUS 230 HS
+acara-sekolah,70000,0,1,mirrorless,0,0,2,Fujifilm X-A3
+wisuda,60000,0,1,mirrorless,0,0,2,Fujifilm X-A3
+foto-instan,75000,0,1,any,0,0,2,Fujifilm X-A3
+kegiatan-kampus,45000,1,0,digicam,0,1,7,Nikon Coolpix S6400
+vintage,80000,1,0,any,0,0,3,Canon IXUS 125 HS
+foto-instan,65000,1,0,mirrorless,0,0,1,Canon EOS M10
+wisuda,110000,1,0,any,0,1,1,Canon EOS M10
+wisuda,100000,1,0,any,1,0,2,Fujifilm X-A3
+konser,60000,1,0,digicam,0,0,7,Nikon Coolpix S6400
+vintage,75000,1,0,any,0,0,5,Sony Cyber-shot DSC-W810
+wisuda,95000,0,2,any,0,0,2,Fujifilm X-A3
+vintage,50000,1,0,mirrorless,0,1,2,Fujifilm X-A3
+vintage,80000,0,1,any,0,1,2,Fujifilm X-A3
+konser,65000,0,1,any,0,0,1,Canon EOS M10
+kegiatan-kampus,50000,1,0,mirrorless,0,0,1,Canon EOS M10
+wisuda,40000,1,0,any,0,1,3,Canon IXUS 125 HS
+vintage,50000,1,0,digicam,0,0,4,Canon IXUS 230 HS
+wisuda,65000,1,0,any,0,1,6,Fujifilm Instax Mini Evo
+wisuda,65000,1,0,any,0,0,7,Nikon Coolpix S6400
+travel,35000,1,0,any,0,1,7,Nikon Coolpix S6400
+konser,45000,0,2,mirrorless,0,1,2,Fujifilm X-A3
+kegiatan-kampus,120000,1,0,mirrorless,0,1,2,Fujifilm X-A3
+acara-sekolah,70000,0,1,any,0,1,2,Fujifilm X-A3
+acara-sekolah,40000,1,0,any,0,1,5,Sony Cyber-shot DSC-W810
+wisuda,50000,1,0,any,0,0,7,Nikon Coolpix S6400
+foto-instan,75000,1,0,any,0,1,6,Fujifilm Instax Mini Evo
+acara-sekolah,35000,1,0,any,0,1,5,Sony Cyber-shot DSC-W810
+kegiatan-kampus,100000,1,0,instant,0,0,6,Fujifilm Instax Mini Evo
+acara-sekolah,55000,2,0,any,0,1,5,Sony Cyber-shot DSC-W810
+kegiatan-kampus,55000,1,0,any,0,1,7,Nikon Coolpix S6400

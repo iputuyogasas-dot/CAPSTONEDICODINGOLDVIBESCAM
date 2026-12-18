@@ -1,0 +1,174 @@
+{
+  "exported_at": "2026-12-05T13:14:49.920Z",
+  "purpose_tags": [
+    {
+      "slug": "wisuda",
+      "name": "Wisuda"
+    },
+    {
+      "slug": "acara-sekolah",
+      "name": "Acara sekolah"
+    },
+    {
+      "slug": "kegiatan-kampus",
+      "name": "Kegiatan kampus"
+    },
+    {
+      "slug": "konser",
+      "name": "Konser"
+    },
+    {
+      "slug": "travel",
+      "name": "Travel"
+    },
+    {
+      "slug": "konten-vlog",
+      "name": "Konten / vlog"
+    },
+    {
+      "slug": "vintage",
+      "name": "Daily / vintage vibes"
+    },
+    {
+      "slug": "foto-instan",
+      "name": "Foto instan / cetak langsung"
+    }
+  ],
+  "models": [
+    {
+      "id": 1,
+      "name": "Canon EOS M10",
+      "type": "mirrorless",
+      "video_capability": "Full HD 1080p 30fps",
+      "packages": {
+        "6h": 50000,
+        "24h": 90000
+      },
+      "scores": {
+        "wisuda": 5,
+        "acara-sekolah": 4,
+        "kegiatan-kampus": 4,
+        "konser": 3,
+        "travel": 4,
+        "konten-vlog": 5,
+        "vintage": 3,
+        "foto-instan": 1
+      }
+    },
+    {
+      "id": 2,
+      "name": "Fujifilm X-A3",
+      "type": "mirrorless",
+      "video_capability": "Full HD 1080p 30fps",
+      "packages": {
+        "6h": 50000,
+        "24h": 90000
+      },
+      "scores": {
+        "wisuda": 5,
+        "acara-sekolah": 4,
+        "kegiatan-kampus": 4,
+        "konser": 3,
+        "travel": 4,
+        "konten-vlog": 4,
+        "vintage": 4,
+        "foto-instan": 1
+      }
+    },
+    {
+      "id": 3,
+      "name": "Canon IXUS 125 HS",
+      "type": "digicam",
+      "video_capability": "Full HD 1080p 24fps",
+      "packages": {
+        "24h": 45000
+      },
+      "scores": {
+        "wisuda": 3,
+        "acara-sekolah": 4,
+        "kegiatan-kampus": 4,
+        "konser": 3,
+        "travel": 4,
+        "konten-vlog": 2,
+        "vintage": 5,
+        "foto-instan": 1
+      }
+    },
+    {
+      "id": 4,
+      "name": "Canon IXUS 230 HS",
+      "type": "digicam",
+      "video_capability": "Full HD 1080p 24fps",
+      "packages": {
+        "24h": 45000
+      },
+      "scores": {
+        "wisuda": 3,
+        "acara-sekolah": 4,
+        "kegiatan-kampus": 4,
+        "konser": 4,
+        "travel": 4,
+        "konten-vlog": 2,
+        "vintage": 5,
+        "foto-instan": 1
+      }
+    },
+    {
+      "id": 5,
+      "name": "Sony Cyber-shot DSC-W810",
+      "type": "digicam",
+      "video_capability": "HD 720p 30fps",
+      "packages": {
+        "24h": 40000
+      },
+      "scores": {
+        "wisuda": 2,
+        "acara-sekolah": 4,
+        "kegiatan-kampus": 3,
+        "konser": 2,
+        "travel": 3,
+        "konten-vlog": 1,
+        "vintage": 5,
+        "foto-instan": 1
+      }
+    },
+    {
+      "id": 6,
+      "name": "Fujifilm Instax Mini Evo",
+      "type": "instant",
+      "video_capability": null,
+      "packages": {
+        "24h": 50000
+      },
+      "scores": {
+        "wisuda": 4,
+        "acara-sekolah": 4,
+        "kegiatan-kampus": 3,
+        "konser": 2,
+        "travel": 3,
+        "konten-vlog": 1,
+        "vintage": 4,
+        "foto-instan": 5
+      }
+    },
+    {
+      "id": 7,
+      "name": "Nikon Coolpix S6400",
+      "type": "digicam",
+      "video_capability": "Full HD 1080p 30fps",
+      "packages": {
+        "24h": 45000
+      },
+      "scores": {
+        "wisuda": 3,
+        "acara-sekolah": 4,
+        "kegiatan-kampus": 4,
+        "konser": 5,
+        "travel": 4,
+        "konten-vlog": 2,
+        "vintage": 4,
+        "foto-instan": 1
+      }
+    }
+  ]
+}

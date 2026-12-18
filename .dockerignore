@@ -1,0 +1,17 @@
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+backend/uploads/*
+!backend/uploads/.gitkeep
+recommender/
+DOCS/
+.git
+ai-service/
+# Dari data tim DS hanya CSV sintetis yang ikut (untuk npm run demo:import-ds di server demo)
+data-science/*
+!data-science/data
+data-science/data/*
+!data-science/data/synthetic
