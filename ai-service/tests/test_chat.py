@@ -158,3 +158,26 @@ def test_rag_tfidf_retrieval_quality():
     qa = pd.read_csv("data/rag/uji_rag.csv")
     hit3 = sum(r.id_benar in [h["id"] for h in kb.search(r.pertanyaan, 3)] for r in qa.itertuples())
     assert hit3 / len(qa) >= 0.9
+
+
+def test_camera_question_while_waiting_is_answered(client):
+    """Saat bot menunggu 'acara', pertanyaan soal kamera tertentu dijawab dulu, bukan dianggap jawaban."""
+    menunggu = {"kebutuhan": {"acara": None, "gaya": None, "pengalaman": None, "durasi": None, "budget": None},
+                "menunggu": "acara"}
+    r = chat(client, "Canon IXUS cocok buat wisuda karena apa", menunggu)
+    assert r["intent"] == "tanya_info" and r["referensi"]
+    assert "IXUS" in r["balasan"] and r["balasan"].rstrip().endswith("acara apa nih, kak?")
+    assert r["konteks"]["menunggu"] == "acara" and r["konteks"]["kebutuhan"]["gaya"] is None
+    # jawaban biasa tetap mengisi field yang ditunggu
+    r = chat(client, "wisuda", menunggu)
+    assert r["konteks"]["kebutuhan"]["acara"] == "wisuda" and r["konteks"]["menunggu"] == "gaya"
+    # menyebut merek saja tetap permintaan rekomendasi
+    r = chat(client, "kamera canon apa yang cocok buat wisuda?")
+    assert r["intent"] == "minta_rekomendasi"
+
+
+def test_named_models_bring_their_profiles(client):
+    r = chat(client, "bedanya coolpix sama cyber-shot apa?")
+    assert r["intent"] == "tanya_info" and {"K18", "K19"} <= set(r["referensi"])
+    r = chat(client, "instax mini evo bisa langsung cetak?")
+    assert r["intent"] == "tanya_info" and "K20" in r["referensi"]

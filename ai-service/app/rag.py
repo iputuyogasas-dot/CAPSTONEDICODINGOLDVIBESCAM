@@ -91,6 +91,17 @@ class KnowledgeBase:
                         "skor": round(float(s), 3), "relevan": bool(s >= min_score), "backend": backend})
         return out
 
+    def profil_kamera(self, kata: set[str]) -> list[dict]:
+        """Dokumen profil kamera (sumber 'spesifikasi publik') yang judulnya memuat salah satu nama model.
+        Dipakai saat customer menyebut model tertentu, supaya profilnya pasti ikut walau skor embedding rendah."""
+        out = []
+        for _, r in self.docs.iterrows():
+            topik = "".join(ch for ch in str(r["topik"]).lower() if ch.isalnum())
+            if r["sumber"] == "spesifikasi publik" and any(w in topik for w in kata):
+                out.append({"id": r["id"], "topik": r["topik"], "isi": r["isi"], "sumber": r["sumber"],
+                            "skor": 1.0, "relevan": True, "backend": "nama_model"})
+        return out
+
     def search(self, query: str, k: int = 3, backend: str | None = None) -> list[dict]:
         """Kembalikan k dokumen teratas (dengan tanda `relevan` berdasarkan ambang skor)."""
         use_gemini = backend in (None, "gemini") and self.gemini_index is not None and self.llm is not None

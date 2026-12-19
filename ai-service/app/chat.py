@@ -41,6 +41,15 @@ LABEL_GAYA = {"vintage": "vintage/Y2K", "jernih": "jernih & tajam", "instan": "l
 LABEL_DURASI = {"6_jam": "6 jam", "1_hari": "1 hari", "2_hari": "2 hari", "3_hari": "3 hari"}
 UBAH = re.compile(r"\b(ubah|ganti|ganti in|ubah in)\s+(acara|gaya|durasi|budget)", re.I)
 TERIMA_KASIH = re.compile(r"(makasih|terima ?kasih|thanks|thank you|thx|tengkyu)", re.I)
+# Pertanyaan tentang kamera tertentu ("Canon IXUS cocok buat wisuda karena apa?") dijawab dari dokumen (RAG),
+# bukan dianggap jawaban atas pertanyaan yang sedang ditunggu, walau menyebut acara/gaya.
+# Nama model saja (bukan merek): "kamera canon apa yang cocok?" tetap permintaan rekomendasi.
+KAMERA = re.compile(r"\b(ixus|eos|m10|coolpix|s6400|cyber-?shot|w810|x-?a3|instax|mini evo)\b", re.I)
+TANYA = re.compile(r"\?|\b(kenapa|mengapa|karena apa|kok|apa(kah)?|gimana|bagaimana|bisa(kah)?|beda(nya)?|"
+                   r"kelebihan|kekurangan|spek|spesifikasi|bagus(an)?|mending|berapa)\b", re.I)
+# Kata jadwal: "m10 kosong tanggal 20?" tetap cek jadwal (model intent kadang salah menebak cek_jadwal)
+JADWAL = re.compile(r"\b(tanggal|tgl|kosong|ready|available|tersedia|jadwal|besok|lusa|hari ini|minggu depan|"
+                    r"dibooking|booking|dipesan)\b", re.I)
 
 
 def _rupiah(n) -> str:
@@ -82,6 +91,11 @@ class ChatEngine:
             field = m.group(2).lower()
             keb[field] = None
             return self._out(PERTANYAAN[field], "minta_rekomendasi", 1.0, "minta_info", SARAN[field], keb, field)
+
+        # Pertanyaan soal kamera tertentu: jawab dulu dari dokumen, lalu lanjutkan pertanyaan yang tertunda
+        if (intent not in ("keluhan", "di_luar_konteks") and KAMERA.search(pesan) and TANYA.search(pesan)
+                and not JADWAL.search(pesan)):
+            return self._info(pesan, riwayat, keb, menunggu, "tanya_info", conf)
 
         # Jawaban atas pertanyaan yang sedang ditunggu (mis. customer membalas "wisuda" atau "100rb")
         if menunggu and (intent == "minta_rekomendasi" or conf < 0.6 or self._isi_field(pesan, menunggu)):
@@ -175,18 +189,29 @@ class ChatEngine:
     def _info(self, pesan, riwayat, keb, menunggu, intent, conf) -> dict:
         hits = self.kb.search(pesan, k=3)
         rel = [h for h in hits if h["relevan"]]
+        # Model yang disebut customer (mis. "coolpix", "cyber-shot") -> profilnya pasti ikut, paling depan
+        disebut = {"".join(ch for ch in m.group(0).lower() if ch.isalnum()) for m in KAMERA.finditer(pesan)}
+        profil = self.kb.profil_kamera(disebut) if disebut else []
+        ids = {p["id"] for p in profil}
+        rel = (profil + [h for h in rel if h["id"] not in ids])[:4]
         saran = SARAN[menunggu] if menunggu else ["Rekomendasi kamera", "Syarat sewa", "Cara sewa"]
         if not rel:
             teks = ("Maaf kak, aku belum punya info soal itu. Coba tanya admin lewat WhatsApp atau DM Instagram "
                     "@oldvibescam ya 🙏")
             return self._out(teks, intent, conf, "teruskan_ke_admin", saran, keb, menunggu)
+        # Kalau sedang di tengah tanya-balik rekomendasi, ulangi pertanyaan yang tertunda supaya alurnya lanjut
+        lanjut = f"\n\n{PERTANYAAN[menunggu]}" if menunggu in PERTANYAAN else ""
         ans = self.llm.answer_rag(pesan, rel, riwayat) if self.llm else None
+        if ans and ans["tidak_ada_info"] and profil:
+            # LLM menyerah padahal profil kamera yang ditanya ada: tampilkan profilnya apa adanya
+            teks = "Ini info soal kameranya, kak:\n" + "\n".join(f"• {p['isi']}" for p in profil[:2]) + lanjut
+            return self._out(teks, intent, conf, "none", saran, keb, menunggu, referensi=[p["id"] for p in profil[:2]])
         if ans:
             self._llm_dipakai = True
             aksi = "teruskan_ke_admin" if ans["tidak_ada_info"] else "none"
-            return self._out(ans["jawaban"], intent, conf, aksi, saran, keb, menunggu,
+            return self._out(ans["jawaban"] + lanjut, intent, conf, aksi, saran, keb, menunggu,
                              referensi=ans["dipakai"] or [rel[0]["id"]])
-        teks = "Ini info yang aku temukan, kak:\n" + "\n".join(f"• {h['isi']}" for h in rel[:2])
+        teks = "Ini info yang aku temukan, kak:\n" + "\n".join(f"• {h['isi']}" for h in rel[:2]) + lanjut
         return self._out(teks, intent, conf, "none", saran, keb, menunggu, referensi=[h["id"] for h in rel[:2]])
 
     def _out(self, balasan, intent, conf, aksi, saran, keb, menunggu, rekomendasi=None, referensi=None, luar=False):
