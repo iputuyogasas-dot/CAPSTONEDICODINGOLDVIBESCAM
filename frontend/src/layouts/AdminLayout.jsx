@@ -49,7 +49,7 @@ export default function AdminLayout() {
       {/* Sidebar desktop */}
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-forest-800 p-4 text-cream md:flex">
         <div className="mb-8 flex items-start justify-between gap-2 pl-3 pt-2">
-          <Logo to="/admin" onDark tagline="Dashboard" />
+          <Logo to="/admin" onDark tagline="Dashboard" className="h-9" />
           <ThemeToggle onDark />
         </div>
         <nav className="flex flex-1 flex-col gap-1">
@@ -76,7 +76,7 @@ export default function AdminLayout() {
 
       {/* Header mobile */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-card/95 px-4 py-3 backdrop-blur md:hidden">
-        <Logo to="/admin" tagline={null} />
+        <Logo to="/admin" className="h-8" />
         <div className="flex items-center gap-2">
           <RealtimeStatus compact />
           <ThemeToggle />

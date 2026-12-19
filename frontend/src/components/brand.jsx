@@ -3,20 +3,37 @@
  */
 import { Link } from 'react-router-dom'
 
-/** Logo "OLDVIBES/CAM": bagian setelah "/" coral; tagline eyebrow opsional. */
-export function Logo({ to = '/', tagline = 'Sewa kamera', onDark = false, onClick }) {
+const WORDMARK = '/images/brand/logo-wordmark.webp' // coklat, untuk latar terang
+const WORDMARK_DARK = '/images/brand/logo-wordmark-dark.webp' // krem, untuk latar gelap
+
+/**
+ * Wordmark Oldvibescam (sudah memuat "Digicam rent"). `onDark` = selalu versi krem (sidebar/footer hijau);
+ * selain itu versi coklat yang otomatis berganti krem saat dark mode. Aset: scripts/brand-assets.py.
+ */
+export function Logo({ to = '/', tagline = null, onDark = false, onClick, className = 'h-10' }) {
+  const img = `w-auto ${className}`
   return (
-    <Link to={to} onClick={onClick} className="group inline-flex flex-col leading-none" aria-label="Oldvibescam, beranda">
-      <span className={`font-display text-xl ${onDark ? 'text-cream' : 'text-ink'}`}>
-        Oldvibes<span className={onDark ? 'text-coral-500' : 'text-coral-600'}>/cam</span>
-      </span>
+    <Link to={to} onClick={onClick} className="inline-flex shrink-0 flex-col leading-none" aria-label="Oldvibescam, beranda">
+      {onDark ? (
+        <img src={WORDMARK_DARK} alt="" width="788" height="200" className={img} />
+      ) : (
+        <>
+          <img src={WORDMARK} alt="" width="788" height="200" className={`${img} dark:hidden`} />
+          <img src={WORDMARK_DARK} alt="" width="788" height="200" className={`${img} hidden dark:block`} />
+        </>
+      )}
       {tagline && (
-        <span className={`mt-1 text-[0.5625rem] font-semibold uppercase tracking-[0.16em] ${onDark ? 'text-on-dark-muted' : 'text-muted'}`}>
+        <span className={`mt-1.5 text-[0.5625rem] font-semibold uppercase tracking-[0.16em] ${onDark ? 'text-on-dark-muted' : 'text-muted'}`}>
           {tagline}
         </span>
       )}
     </Link>
   )
+}
+
+/** Badge kotak Oldvibescam (kamera + polaroid). */
+export function LogoBadge({ className = 'h-40' }) {
+  return <img src="/images/brand/logo-badge.webp" alt="Oldvibescam — Digicam rent" width="480" height="397" className={`w-auto ${className}`} />
 }
 
 /** Bintang bergerigi (zigzag 26 titik) di belakang foto hero. */

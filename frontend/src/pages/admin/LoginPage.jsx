@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { errorMessage } from '../../lib/api'
 import { Alert, Spinner } from '../../components/ui'
 import ThemeToggle from '../../components/ThemeToggle'
+import { LogoBadge } from '../../components/brand'
 
 export default function LoginPage() {
   const { user, login } = useAuth()
@@ -34,8 +35,8 @@ export default function LoginPage() {
     <main className="relative flex min-h-dvh items-center justify-center px-4 py-10">
       <ThemeToggle className="absolute right-4 top-4" />
       <div className="w-full max-w-sm">
-        <Link to="/" className="mb-6 block text-center font-display text-2xl">
-          oldvibescam
+        <Link to="/" className="mb-6 flex justify-center" aria-label="Oldvibescam, beranda">
+          <LogoBadge className="h-36 drop-shadow-sm" />
         </Link>
         <form onSubmit={onSubmit} className="card space-y-4 p-6">
           <div>

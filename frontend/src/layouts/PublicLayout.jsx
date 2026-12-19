@@ -55,7 +55,7 @@ export default function PublicLayout() {
       <div className="flex min-h-dvh flex-col">
         <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
           <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-6 px-5 md:px-10">
-            <Logo onClick={() => setOpen(false)} />
+            <Logo onClick={() => setOpen(false)} className="h-10 md:h-11" />
             <nav className="hidden items-center gap-8 md:flex">
               {NAV.map((n) => (
                 <NavLink key={n.to} to={n.to} className={navLink}>
@@ -162,7 +162,7 @@ export default function PublicLayout() {
               </div>
             </div>
             <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-forest-700 pt-6 text-xs text-on-dark-muted">
-              <Logo onDark tagline={null} />
+              <Logo onDark className="h-9" />
               <p>© {YEAR} Oldvibescam · Capstone A26-CS224</p>
             </div>
           </div>
