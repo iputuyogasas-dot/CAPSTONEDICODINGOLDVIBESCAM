@@ -4,13 +4,16 @@
  *
  * Grafik satu seri (satu warna aksen, tanpa legenda), batang tipis dengan ujung membulat,
  * tooltip saat hover/fokus, dan tabel untuk tren bulanan.
+ * Tab "Dasbor tim DS" (?sumber=ds) menyematkan dasbor Streamlit tim DS (oldvibescam-dashboard/).
  */
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useApi } from '../../lib/useApi'
 import { errorMessage } from '../../lib/api'
 import { rupiah } from '../../lib/format'
 import { dayjs } from '../../lib/time'
 import { Alert, EmptyState, PageLoader } from '../../components/ui'
+import DsDashboard from '../../components/admin/DsDashboard'
 
 const RANGES = [3, 6, 12]
 const pct = (x) => `${Math.round(x * 100)}%`
@@ -148,7 +151,39 @@ function BarList({ items }) {
   )
 }
 
+const SOURCES = [
+  { value: 'sistem', label: 'Data sistem' },
+  { value: 'ds', label: 'Dasbor tim DS' },
+]
+
 export default function AnalyticsPage() {
+  const [params, setParams] = useSearchParams()
+  const source = params.get('sumber') === 'ds' ? 'ds' : 'sistem'
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-2xl">Analitik</h1>
+        <div className="flex rounded-xl border border-line bg-card p-0.5" role="tablist" aria-label="Sumber analitik">
+          {SOURCES.map((s) => (
+            <button
+              key={s.value}
+              role="tab"
+              aria-selected={source === s.value}
+              className={`rounded-lg px-3 py-1.5 text-sm ${source === s.value ? 'bg-forest-800 text-cream' : 'text-ink-soft'}`}
+              onClick={() => setParams(s.value === 'ds' ? { sumber: 'ds' } : {}, { replace: true })}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {source === 'ds' ? <DsDashboard /> : <SystemAnalytics />}
+    </div>
+  )
+}
+
+function SystemAnalytics() {
   const [months, setMonths] = useState(12)
   const [metric, setMetric] = useState('revenue')
   const [showTable, setShowTable] = useState(false)
@@ -161,7 +196,6 @@ export default function AnalyticsPage() {
   const header = (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="font-display text-2xl">Analitik</h1>
         <p className="text-sm text-muted">
           {dayjs(data.range.from).format('D MMM YYYY')} – {dayjs(data.range.to).format('D MMM YYYY')} · berdasarkan
           tanggal ambil

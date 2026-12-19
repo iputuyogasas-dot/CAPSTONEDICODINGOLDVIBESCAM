@@ -32,8 +32,8 @@ export function createApp() {
         directives: {
           'img-src': ["'self'", 'data:', 'blob:', 'https:'],
           'connect-src': ["'self'", 'ws:', 'wss:', ...env.corsOrigin],
-          // Peta lokasi (embed Google Maps tanpa API key) di beranda
-          'frame-src': ["'self'", 'https://www.google.com', 'https://maps.google.com'],
+          // Google Maps (lokasi) + dasbor Streamlit tim DS (halaman Analitik)
+          'frame-src': ["'self'", 'https://www.google.com', 'https://maps.google.com', 'https://*.streamlit.app', 'https://share.streamlit.io'],
           'upgrade-insecure-requests': env.isProd ? [] : null,
         },
       },
