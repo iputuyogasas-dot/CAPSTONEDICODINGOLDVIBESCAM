@@ -6,6 +6,7 @@ Target: website bisa dibuka publik lewat URL untuk demo ke UMKM (PRD F6.1), deng
 
 | Opsi | Isi | Catatan |
 |---|---|---|
+| **Jagoan Hosting (cPanel)** | 1 aplikasi "Setup Node.js App" + MySQL cPanel | Panduan terpisah: [`deploy-jagoan.md`](deploy-jagoan.md). Paket: `node deploy/build-cpanel.mjs`. |
 | **A. Railway (disarankan)** | 1 service dari `Dockerfile` + plugin **MySQL** | Satu URL untuk frontend + API + WebSocket. Tidak ada urusan CORS. |
 | B. Terpisah | Frontend di Vercel/Netlify + backend & MySQL di Railway | Perlu atur `CORS_ORIGIN` dan `VITE_API_URL`. |
 

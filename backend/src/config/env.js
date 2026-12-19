@@ -16,7 +16,8 @@ export const env = {
   nodeEnv,
   isProd: nodeEnv === 'production',
   isTest: nodeEnv === 'test',
-  port: Number(process.env.PORT ?? 4000),
+  // Angka (lokal/Docker) atau path socket (beberapa loader cPanel mengisi PORT dengan path)
+  port: /^\d+$/.test(process.env.PORT ?? '4000') ? Number(process.env.PORT ?? 4000) : process.env.PORT,
   corsOrigin: (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
     .split(',')
     .map((s) => s.trim())

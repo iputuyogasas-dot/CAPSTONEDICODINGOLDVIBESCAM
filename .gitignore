@@ -5,6 +5,7 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.cpanel.example
 *.log
 .DS_Store
 Thumbs.db
@@ -20,3 +21,6 @@ ai-service/data/raw/*
 !ai-service/data/raw/.gitkeep
 .ipynb_checkpoints/
 .pytest_cache/
+
+# Paket deploy cPanel (node deploy/build-cpanel.mjs)
+deploy/dist/

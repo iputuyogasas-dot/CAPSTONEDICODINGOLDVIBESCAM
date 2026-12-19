@@ -12,6 +12,10 @@ export default [
     },
   },
   {
+    files: ['**/*.cjs'],
+    languageOptions: { ecmaVersion: 2023, sourceType: 'commonjs', globals: { ...globals.node } },
+  },
+  {
     files: ['tests/**/*.js'],
     languageOptions: { globals: { ...globals.node, ...globals.vitest } },
   },
